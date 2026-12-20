@@ -1,7 +1,8 @@
 # ============================================================
 #  Inställningar för sommarjobbsbevakaren
-#  Ändra direkt här på GitHub (pennan uppe till höger) och spara.
-#  Nästa morgon används de nya inställningarna.
+#  Enklast: fyll i formuläret på projektets webbsida och klistra in resultatet här.
+#  Eller ändra direkt här på GitHub (pennan uppe till höger) och spara.
+#  Värdena nedan är bara ett exempel.
 # ============================================================
 
 profil:
@@ -10,7 +11,7 @@ profil:
   # samhällsbyggnad, energi och miljö, medicinsk teknik, ekonomi, nationalekonomi,
   # systemvetenskap, statistik, juridik. Annat fungerar också (används som sökord).
   linje: industriell ekonomi
-  universitet: LTU          # t.ex. KTH, LTU, Chalmers, LTH, LiU, UU, SU, HHS, UmU
+  universitet: ""           # valfritt, t.ex. KTH, LTU, Chalmers, LTH, LiU, UU, SU, HHS, UmU
   arskurs: 1                # vilket år du går nu. Under 4 => varning för annonser som kräver master
 
 plats:
@@ -32,11 +33,16 @@ kategorier: [ingenjör, tech, finans, konsult]
 bred_sokning: false
 
 # Egna ord som gör en annons relevant, och ord i TITELN som gör att den aldrig visas.
-extra_sokord: [quant, private equity, supply chain]
+extra_sokord: [supply chain]
+
 uteslut_ord: [undersköterska, sjuksköterska, vårdbiträde, lokalvård*, städ*, barnskötare,
               personlig assistent, lager*, kassa*, butik*, säljare, telefonförsäljning,
               chaufför*, budbil*, väktare, skyddsvakt*, vaktmästare, servitör*, kock, diskare,
-              truckförare, militär*, lärare, förskollärare, fritidsledare]
+              truckförare, militär*, lärare, förskollärare, fritidsledare,
+              dishwasher, kitchen*, cleaner, waiter, waitress, bartender, cashier]
+
+# Företag som alltid hamnar högre upp i listan.
+favoritforetag: []
 
 max_per_utskick: 40
 
@@ -64,7 +70,8 @@ kallor:
   greenhouse: [truecaller, mentimeter, yubico, wolt, databricks, adyen]
   lever: []
   smartrecruiters: [AFRY, Vattenfall, NCC, Sobi]
-  teamtailor: []
+  teamtailor: [paretosecurities, career.teamtailor.com]
+  recruitee: []
   workday: []
 
   # LinkedIn via dina egna jobbaviseringar (gratis, följer LinkedIns villkor).

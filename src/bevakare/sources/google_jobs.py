@@ -7,6 +7,7 @@ sökningar i månaden). Bevakaren räknar sina egna sökningar och slutar söka 
 
 Setup: skapa ett gratiskonto på serpapi.com och lägg nyckeln som secret SERPAPI_KEY.
 """
+
 from __future__ import annotations
 
 import json
@@ -15,7 +16,7 @@ from datetime import date
 from pathlib import Path
 
 from ..models import Job
-from . import session
+from .http import session
 
 URL = "https://serpapi.com/search.json"
 
@@ -58,8 +59,18 @@ def fetch(opts: dict, default_place: str, state_dir: str = "data") -> list[Job]:
             if not budget.take():
                 print("google_jobs: månadens gratissökningar är slut, hoppar över")
                 break
-            r = s.get(URL, params={"engine": "google_jobs", "q": q, "location": location,
-                                   "hl": opts.get("sprak", "sv"), "gl": "se", "api_key": key}, timeout=60)
+            r = s.get(
+                URL,
+                params={
+                    "engine": "google_jobs",
+                    "q": q,
+                    "location": location,
+                    "hl": opts.get("sprak", "sv"),
+                    "gl": "se",
+                    "api_key": key,
+                },
+                timeout=60,
+            )
             r.raise_for_status()
             for j in parse(r.json()):
                 jobs.setdefault(j.key, j)
@@ -74,7 +85,15 @@ def parse(data: dict) -> list[Job]:
         apply = j.get("apply_options") or []
         url = (apply[0].get("link") if apply else None) or j.get("share_link") or ""
         jid = j.get("job_id") or url
-        out.append(Job(source="google", id=str(jid)[:200], title=j.get("title", ""),
-                       company=j.get("company_name", ""), url=url, location=j.get("location", ""),
-                       description=j.get("description", "")))
+        out.append(
+            Job(
+                source="google",
+                id=str(jid)[:200],
+                title=j.get("title", ""),
+                company=j.get("company_name", ""),
+                url=url,
+                location=j.get("location", ""),
+                description=j.get("description", ""),
+            )
+        )
     return out

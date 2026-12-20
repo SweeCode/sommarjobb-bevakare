@@ -28,5 +28,6 @@ class SeenStore:
         cutoff = (date.today() - timedelta(days=keep_days)).isoformat()
         self.data = {k: v for k, v in self.data.items() if v >= cutoff}
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self.data, indent=1, sort_keys=True, ensure_ascii=False) + "\n",
-                             encoding="utf-8")
+        self.path.write_text(
+            json.dumps(self.data, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8"
+        )

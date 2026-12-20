@@ -10,10 +10,16 @@ TODAY = date(2026, 12, 20)
 
 
 def cfg(**kw):
-    base = dict(linje="industriell ekonomi", universitet="LTU", arskurs=1,
-                orter=["Stockholm", "Solna", "Södertälje"], lan=["Stockholms län"],
-                jobbtyper=["sommarjobb", "internship"], kategorier=["finans", "tech"],
-                uteslut_ord=["undersköterska"])
+    base = dict(
+        linje="industriell ekonomi",
+        universitet="LTU",
+        arskurs=1,
+        orter=["Stockholm", "Solna", "Södertälje"],
+        lan=["Stockholms län"],
+        jobbtyper=["sommarjobb", "internship"],
+        kategorier=["finans", "tech"],
+        uteslut_ord=["undersköterska"],
+    )
     base.update(kw)
     return Config(**base)
 
@@ -91,11 +97,54 @@ def test_dedupe_across_sources():
 
 
 def test_jobtech_parsing():
-    hit = {"id": "123", "headline": "Sommarjobb ingenjör", "webpage_url": "https://af/123",
-           "application_deadline": "2027-01-31T23:59:59", "publication_date": "2026-12-01T10:00:00",
-           "employer": {"name": "Scania"}, "description": {"text": "Sommarjobb för studenter"},
-           "workplace_address": {"municipality": "Södertälje", "region": "Stockholms län", "country": "Sverige"}}
+    hit = {
+        "id": "123",
+        "headline": "Sommarjobb ingenjör",
+        "webpage_url": "https://af/123",
+        "application_deadline": "2027-01-31T23:59:59",
+        "publication_date": "2026-12-01T10:00:00",
+        "employer": {"name": "Scania"},
+        "description": {"text": "Sommarjobb för studenter"},
+        "workplace_address": {"municipality": "Södertälje", "region": "Stockholms län", "country": "Sverige"},
+    }
     j = _to_job(hit)
     assert j.deadline == date(2027, 1, 31)
     assert j.location == "Södertälje, Stockholms län, Sverige"
     assert evaluate(j, cfg(kategorier=["ingenjör"]), TODAY)
+
+
+def test_description_type_counts_unless_merit():
+    real = job(
+        "Logistikplanerare i sommar",
+        "Vill du ha ett kvalificerat sommarjobb där du får använda "
+        "din logistiska kreativitet inom supply chain och analys?",
+    )
+    assert evaluate(real, cfg(kategorier=["industri"]), TODAY)
+    assert "i texten" in real.reasons[0]
+    merit = job(
+        "Junior testingenjör",
+        "Erfarenhet från examensarbete, praktik eller sommarjobb är meriterande. "
+        "Du arbetar med analys inom tech och software.",
+    )
+    assert not evaluate(merit, cfg(), TODAY)
+
+
+def test_platsbanken_employment_type_and_summer_titles():
+    j = job(
+        "Kvalitetstekniker", "analys och teknik inom produktion. anställningsform: sommarjobb / feriearbete"
+    )
+    assert evaluate(j, cfg(kategorier=["ingenjör", "industri"]), TODAY)
+    assert evaluate(
+        job("Semestervikarier 2027 - Kvalitetstekniker", "produktion och analys"),
+        cfg(kategorier=["industri"]),
+        TODAY,
+    )
+
+
+def test_favorite_company_bonus():
+    a = job("Summer internship finance", company="Goldman Sachs")
+    b = job("Summer internship finance", company="Other")
+    c = cfg(favoritforetag=["goldman sachs"])
+    evaluate(a, c, TODAY)
+    evaluate(b, c, TODAY)
+    assert a.score == b.score + 3 and "favoritföretag" in a.reasons

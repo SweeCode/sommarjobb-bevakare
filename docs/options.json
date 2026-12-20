@@ -1,0 +1,255 @@
+{
+  "linjer": [
+    "bioteknik",
+    "datateknik",
+    "datavetenskap",
+    "ekonomi",
+    "elektroteknik",
+    "energi och miljö",
+    "industriell ekonomi",
+    "juridik",
+    "maskinteknik",
+    "medicinsk teknik",
+    "nationalekonomi",
+    "samhällsbyggnad",
+    "statistik",
+    "systemvetenskap",
+    "teknisk fysik",
+    "teknisk kemi"
+  ],
+  "kategorier": [
+    "ekonomi",
+    "energi",
+    "finans",
+    "industri",
+    "ingenjör",
+    "konsult",
+    "life science",
+    "offentlig sektor",
+    "tech"
+  ],
+  "jobbtyper": [
+    "sommarjobb",
+    "internship",
+    "trainee",
+    "exjobb",
+    "deltid"
+  ],
+  "intervall": [
+    "var_12e_timme",
+    "var_3e_timme",
+    "var_6e_timme",
+    "varje_timme",
+    "två_gånger_per_dag",
+    "dagligen",
+    "vardagar",
+    "veckovis"
+  ],
+  "veckodagar": [
+    "måndag",
+    "tisdag",
+    "onsdag",
+    "torsdag",
+    "fredag",
+    "lördag",
+    "söndag"
+  ],
+  "regioner": {
+    "Stockholm": {
+      "orter": [
+        "Stockholm",
+        "Solna",
+        "Sundbyberg",
+        "Kista",
+        "Nacka",
+        "Lidingö",
+        "Danderyd",
+        "Täby",
+        "Sollentuna",
+        "Järfälla",
+        "Huddinge",
+        "Södertälje",
+        "Upplands Väsby",
+        "Sigtuna",
+        "Märsta"
+      ],
+      "lan": [
+        "Stockholms län"
+      ]
+    },
+    "Uppsala": {
+      "orter": [
+        "Uppsala",
+        "Enköping",
+        "Knivsta"
+      ],
+      "lan": [
+        "Uppsala län"
+      ]
+    },
+    "Göteborg": {
+      "orter": [
+        "Göteborg",
+        "Mölndal",
+        "Partille",
+        "Kungälv",
+        "Lerum",
+        "Borås"
+      ],
+      "lan": [
+        "Västra Götalands län"
+      ]
+    },
+    "Malmö/Lund": {
+      "orter": [
+        "Malmö",
+        "Lund",
+        "Helsingborg",
+        "Landskrona",
+        "Trelleborg"
+      ],
+      "lan": [
+        "Skåne län"
+      ]
+    },
+    "Linköping/Norrköping": {
+      "orter": [
+        "Linköping",
+        "Norrköping"
+      ],
+      "lan": [
+        "Östergötlands län"
+      ]
+    },
+    "Västerås/Örebro": {
+      "orter": [
+        "Västerås",
+        "Örebro",
+        "Eskilstuna"
+      ],
+      "lan": []
+    },
+    "Umeå": {
+      "orter": [
+        "Umeå"
+      ],
+      "lan": [
+        "Västerbottens län"
+      ]
+    },
+    "Luleå": {
+      "orter": [
+        "Luleå",
+        "Boden",
+        "Piteå",
+        "Kiruna"
+      ],
+      "lan": [
+        "Norrbottens län"
+      ]
+    },
+    "Jönköping": {
+      "orter": [
+        "Jönköping"
+      ],
+      "lan": [
+        "Jönköpings län"
+      ]
+    },
+    "Karlstad": {
+      "orter": [
+        "Karlstad"
+      ],
+      "lan": [
+        "Värmlands län"
+      ]
+    },
+    "Gävle": {
+      "orter": [
+        "Gävle",
+        "Sandviken"
+      ],
+      "lan": [
+        "Gävleborgs län"
+      ]
+    },
+    "Sundsvall": {
+      "orter": [
+        "Sundsvall"
+      ],
+      "lan": []
+    }
+  },
+  "universitet": [
+    "KTH",
+    "LTU",
+    "Chalmers",
+    "LTH",
+    "LiU",
+    "UU",
+    "SU",
+    "HHS",
+    "UmU",
+    "GU",
+    "KI",
+    "MDU",
+    "ORU"
+  ],
+  "standard_foretag": {
+    "greenhouse": [
+      "truecaller",
+      "mentimeter",
+      "yubico",
+      "wolt",
+      "databricks",
+      "adyen"
+    ],
+    "lever": [],
+    "smartrecruiters": [
+      "AFRY",
+      "Vattenfall",
+      "NCC",
+      "Sobi"
+    ],
+    "teamtailor": [
+      "paretosecurities",
+      "career.teamtailor.com"
+    ],
+    "recruitee": [],
+    "workday": []
+  },
+  "standard_uteslut": [
+    "undersköterska",
+    "sjuksköterska",
+    "vårdbiträde",
+    "lokalvård*",
+    "städ*",
+    "barnskötare",
+    "personlig assistent",
+    "lager*",
+    "kassa*",
+    "butik*",
+    "säljare",
+    "telefonförsäljning",
+    "chaufför*",
+    "budbil*",
+    "väktare",
+    "skyddsvakt*",
+    "vaktmästare",
+    "servitör*",
+    "kock",
+    "diskare",
+    "truckförare",
+    "militär*",
+    "lärare",
+    "förskollärare",
+    "fritidsledare",
+    "dishwasher",
+    "kitchen*",
+    "cleaner",
+    "waiter",
+    "waitress",
+    "bartender",
+    "cashier"
+  ]
+}

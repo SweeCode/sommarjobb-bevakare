@@ -4,6 +4,7 @@ GitHub Actions startar bevakaren varje timme. Den här modulen avgör om just de
 timmen ska leda till en sökning, så att man kan välja frekvens i config.yaml utan att
 röra workflow-filen.
 """
+
 from __future__ import annotations
 
 import json
@@ -14,7 +15,7 @@ from zoneinfo import ZoneInfo
 TZ = ZoneInfo("Europe/Stockholm")
 HOURLY = {"varje_timme": 1, "var_3e_timme": 3, "var_6e_timme": 6, "var_12e_timme": 12}
 DAYS = ["måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag", "söndag"]
-INTERVALS = sorted(HOURLY) + ["två_gånger_per_dag", "dagligen", "vardagar", "veckovis"]
+INTERVALS = [*sorted(HOURLY), "två_gånger_per_dag", "dagligen", "vardagar", "veckovis"]
 SLACK = timedelta(minutes=10)  # GitHub startar ibland körningar några minuter sent/tidigt
 
 

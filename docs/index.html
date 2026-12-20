@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sommarjobbsbevakaren – skapa din profil</title>
+  <meta name="description" content="Fyll i din profil och få en config.yaml till sommarjobbsbevakaren.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Sommarjobbsbevakaren</p>
+      <h1>Nya sommarjobb och internships, varje morgon.</h1>
+      <p class="lead">Fyll i vad du pluggar, var du kan jobba och vad du letar efter. Sidan skapar din
+        <code>config.yaml</code>, som du klistrar in i din kopia av projektet på GitHub.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <form id="form" autocomplete="off" novalidate>
+      <section class="card">
+        <h2><span class="step">1</span> Om dig</h2>
+        <div class="grid">
+          <label>Linje / program
+            <select id="linje"></select>
+          </label>
+          <label id="linje-annan-wrap" hidden>Annan linje
+            <input id="linje-annan" type="text" placeholder="t.ex. arkitektur">
+          </label>
+          <label>Universitet <span class="muted">(valfritt)</span>
+            <input id="universitet" type="text" list="universitet-lista" placeholder="t.ex. KTH">
+            <datalist id="universitet-lista"></datalist>
+          </label>
+          <label>Årskurs just nu
+            <select id="arskurs">
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+              <option value="4">4</option><option value="5">5</option>
+            </select>
+          </label>
+        </div>
+        <p class="hint">Går du år 1–3 varnar bevakaren för annonser som verkar kräva masterstudenter.</p>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">2</span> Var kan du jobba?</h2>
+        <p class="hint">Välj områden. Orterna och länen i området tas med.</p>
+        <div id="regioner" class="chips"></div>
+        <label>Fler orter <span class="muted">(kommaseparerade)</span>
+          <input id="extra-orter" type="text" placeholder="t.ex. Västerås, Eskilstuna">
+        </label>
+        <div class="toggles">
+          <label class="switch"><input id="distans" type="checkbox" checked> Ta med distansjobb</label>
+          <label class="switch"><input id="utomlands" type="checkbox"> Ta med jobb utomlands</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">3</span> Vad letar du efter?</h2>
+        <h3>Typ av jobb</h3>
+        <div id="jobbtyper" class="chips"></div>
+        <h3>Områden</h3>
+        <div id="kategorier" class="chips"></div>
+        <label class="switch big"><input id="bred" type="checkbox">
+          <span><b>Bred sökning</b> – visa alla studentjobb på mina orter, oavsett linje och område</span>
+        </label>
+        <div class="grid">
+          <label>Egna sökord <span class="muted">(gör en annons relevant)</span>
+            <input id="extra-ord" type="text" placeholder="t.ex. quant, supply chain">
+          </label>
+          <label>Favoritföretag <span class="muted">(hamnar högre upp)</span>
+            <input id="favoriter" type="text" placeholder="t.ex. Scania, Ericsson">
+          </label>
+        </div>
+        <details>
+          <summary>Ord som gör att en annons aldrig visas</summary>
+          <textarea id="uteslut" rows="3"></textarea>
+          <p class="hint">Gäller ord i titeln. Avsluta med * för att matcha början av ord, t.ex. <code>lager*</code>.</p>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">4</span> Hur och när vill du få jobben?</h2>
+        <div class="grid">
+          <label>Hur ofta
+            <select id="intervall"></select>
+          </label>
+          <label id="klockslag-wrap">Klockslag
+            <input id="klockslag" type="time" value="06:00" step="900">
+          </label>
+          <label id="veckodag-wrap" hidden>Veckodag
+            <select id="veckodag"></select>
+          </label>
+          <label>Max antal annonser per utskick
+            <input id="max" type="number" min="5" max="200" value="40">
+          </label>
+        </div>
+        <div class="toggles">
+          <label class="switch"><input id="issue" type="checkbox" checked> GitHub-issue (GitHub mejlar dig)</label>
+          <label class="switch"><input id="epost" type="checkbox"> Eget mejl</label>
+          <label class="switch"><input id="webhook" type="checkbox"> Discord / Slack</label>
+        </div>
+        <h3>Extra källor</h3>
+        <div class="toggles">
+          <label class="switch"><input id="linkedin" type="checkbox"> LinkedIn via mina jobbaviseringar i mejlen</label>
+          <label class="switch"><input id="google" type="checkbox"> Google Jobs (gratis SerpApi-nyckel)</label>
+        </div>
+        <p class="hint">Mejl, Discord, LinkedIn och Google kräver hemligheter (secrets) i ditt repo.
+          Instruktionerna finns i <a id="readme-link" href="#">README</a>.</p>
+      </section>
+    </form>
+
+    <section class="card result" aria-live="polite">
+      <h2><span class="step">5</span> Din config.yaml</h2>
+      <ol class="howto">
+        <li>Kopiera texten nedan.</li>
+        <li>Öppna <code>config.yaml</code> i din kopia av repot och klicka på pennan.</li>
+        <li>Ersätt allt, klicka <b>Commit changes</b>. Klart, nästa sökning använder din profil.</li>
+      </ol>
+      <div class="actions">
+        <button type="button" id="copy" class="primary">Kopiera</button>
+        <button type="button" id="download">Ladda ner</button>
+        <a id="edit-link" class="button" href="#" target="_blank" rel="noopener" hidden>Öppna config.yaml på GitHub</a>
+        <span id="status" class="muted" role="status"></span>
+      </div>
+      <label class="repo">Ditt repo <span class="muted">(för knappen ovan)</span>
+        <input id="repo" type="text" placeholder="användarnamn/sommarjobb-bevakare">
+      </label>
+      <pre><code id="output"></code></pre>
+    </section>
+  </main>
+
+  <footer class="wrap muted">
+    Allt sker i din webbläsare, inget skickas någonstans. Öppen källkod under MIT-licens.
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

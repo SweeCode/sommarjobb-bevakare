@@ -10,21 +10,24 @@
    molnservrar som GitHub Actions och kan sluta fungera när LinkedIn ändrar sidan.
    Använd på egen risk.
 """
+
 from __future__ import annotations
 
+import contextlib
 import email
+import email.utils
 import html as htmllib
 import imaplib
 import os
 import re
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from email.message import Message
 
 import requests
 
 from ..models import Job
-from . import parse_date, strip_html
+from .http import parse_date, strip_html
 
 JOB_ID = re.compile(r"linkedin\.com/(?:comm/)?jobs/view/(\d+)")
 
@@ -47,7 +50,10 @@ def fetch_from_email(opts: dict) -> list[Job]:
         _, data = m.search(None, f'(FROM "{sender}" SINCE {since})')
         for num in data[0].split():
             _, msg_data = m.fetch(num, "(BODY.PEEK[])")
-            msg = email.message_from_bytes(msg_data[0][1])
+            first = msg_data[0]
+            if not isinstance(first, tuple):
+                continue
+            msg = email.message_from_bytes(first[1])
             for j in parse_alert_email(msg):
                 jobs.setdefault(j.key, j)
     return list(jobs.values())
@@ -56,38 +62,39 @@ def fetch_from_email(opts: dict) -> list[Job]:
 def _part(msg: Message, ctype: str) -> str:
     for part in msg.walk():
         if part.get_content_type() == ctype:
-            payload = part.get_payload(decode=True) or b""
+            payload = part.get_payload(decode=True)
+            if not isinstance(payload, bytes):
+                return ""
             return payload.decode(part.get_content_charset() or "utf-8", errors="replace")
     return ""
 
 
 def parse_alert_email(msg: Message) -> list[Job]:
-    received = None
-    try:
-        received = email.utils.parsedate_to_datetime(msg.get("Date")).date()
-    except (TypeError, ValueError):
-        pass
+    received: date | None = None
+    with contextlib.suppress(TypeError, ValueError):
+        received = email.utils.parsedate_to_datetime(msg.get("Date", "")).date()
     jobs = _parse_plain(_part(msg, "text/plain"), received)
     if not jobs:
         jobs = _parse_html(_part(msg, "text/html"), received)
     return jobs
 
 
-def _parse_plain(text: str, received) -> list[Job]:
+def _parse_plain(text: str, received: date | None) -> list[Job]:
     """Textdelen av LinkedIns mejl ser ut ungefär så här för varje jobb:
 
-        Summer Intern 2027
-        Företaget AB
-        Stockholm, Stockholms län, Sverige
-        Visa jobb: https://www.linkedin.com/comm/jobs/view/1234567890/?...
+    Summer Intern 2027
+    Företaget AB
+    Stockholm, Stockholms län, Sverige
+    Visa jobb: https://www.linkedin.com/comm/jobs/view/1234567890/?...
     """
-    jobs, block = [], []
+    jobs: list[Job] = []
+    block: list[str] = []
     for raw in text.splitlines():
         line = raw.strip()
         m = JOB_ID.search(line)
         if m:
-            lines = [l for l in block if l and not set(l) <= set("-_=*")]
-            title, company, loc = (lines[-3:] + ["", "", ""])[:3] if len(lines) >= 3 else (lines + ["", "", ""])[:3]
+            lines = [ln for ln in block if not set(ln) <= set("-_=*")]
+            title, company, loc = ([*lines[-3:], "", "", ""])[:3]
             if title:
                 jobs.append(_job(m.group(1), title, company, loc, received))
             block = []
@@ -97,7 +104,7 @@ def _parse_plain(text: str, received) -> list[Job]:
     return jobs
 
 
-def _parse_html(html: str, received) -> list[Job]:
+def _parse_html(html: str, received: date | None) -> list[Job]:
     found: dict[str, list[str]] = {}
     for href, inner in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', html, flags=re.S | re.I):
         m = JOB_ID.search(htmllib.unescape(href))
@@ -118,28 +125,40 @@ def _parse_html(html: str, received) -> list[Job]:
     return jobs
 
 
-def _job(jid: str, title: str, company: str, loc: str, received) -> Job:
-    return Job(source="linkedin", id=jid, title=title, company=company, location=loc,
-               url=f"https://www.linkedin.com/jobs/view/{jid}/", published=received)
+def _job(jid: str, title: str, company: str, loc: str, received: date | None) -> Job:
+    return Job(
+        source="linkedin",
+        id=jid,
+        title=title,
+        company=company,
+        location=loc,
+        url=f"https://www.linkedin.com/jobs/view/{jid}/",
+        published=received,
+    )
 
 
 # ---------------------------------------------------------------- 2. direkt
 GUEST_URL = "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search"
-CARD = re.compile(r'<li>(.*?)</li>', re.S)
+CARD = re.compile(r"<li>(.*?)</li>", re.S)
 
 
 def fetch_direct(opts: dict, default_places: list[str]) -> list[Job]:
     keywords = opts.get("sokord") or ["summer internship", "sommarjobb", "internship 2027"]
     places = opts.get("platser") or default_places[:1] or ["Stockholm"]
     s = requests.Session()
-    s.headers["User-Agent"] = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-                               "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
+    s.headers["User-Agent"] = (
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+    )
     jobs: dict[str, Job] = {}
     for kw in keywords:
         for place in places:
             for start in range(0, int(opts.get("max_per_sokning", 50)), 25):
-                params = {"keywords": kw, "location": place, "start": start,
-                          "f_TPR": f"r{int(opts.get('dagar_bakat', 7)) * 86400}"}
+                params = {
+                    "keywords": kw,
+                    "location": place,
+                    "start": start,
+                    "f_TPR": f"r{int(opts.get('dagar_bakat', 7)) * 86400}",
+                }
                 if opts.get("bara_praktik", True):
                     params["f_E"] = "1"  # erfarenhetsnivå: internship
                 r = s.get(GUEST_URL, params=params, timeout=30)
@@ -166,12 +185,15 @@ def parse_guest_html(html: str) -> list[Job]:
         jid = re.search(r"jobPosting:(\d+)", card) or JOB_ID.search(card)
         if not jid:
             continue
-        out.append(Job(
-            source="linkedin", id=jid.group(1),
-            title=_first(r'base-search-card__title[^>]*>(.*?)</h3>', card),
-            company=_first(r'base-search-card__subtitle[^>]*>(.*?)</h4>', card),
-            location=_first(r'job-search-card__location[^>]*>(.*?)</span>', card),
-            url=f"https://www.linkedin.com/jobs/view/{jid.group(1)}/",
-            published=parse_date(_first(r'<time[^>]*datetime="([^"]+)"', card) or None),
-        ))
+        out.append(
+            Job(
+                source="linkedin",
+                id=jid.group(1),
+                title=_first(r"base-search-card__title[^>]*>(.*?)</h3>", card),
+                company=_first(r"base-search-card__subtitle[^>]*>(.*?)</h4>", card),
+                location=_first(r"job-search-card__location[^>]*>(.*?)</span>", card),
+                url=f"https://www.linkedin.com/jobs/view/{jid.group(1)}/",
+                published=parse_date(_first(r'<time[^>]*datetime="([^"]+)"', card) or None),
+            )
+        )
     return out

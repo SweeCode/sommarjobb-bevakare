@@ -6,7 +6,8 @@ linje, ort, årskurs och vad du vill jobba med. Körs gratis på GitHub Actions,
 ## Kom igång (5 minuter)
 
 1. **Forka** det här repot (knappen *Fork* uppe till höger).
-2. Öppna `config.yaml` i din fork, klicka på pennan och fyll i:
+2. Gå till **webbsidan** (`https://<ditt-användarnamn>.github.io/<repo>/`, se *Webbsidan* nedan),
+   fyll i formuläret och klistra in resultatet i `config.yaml`. Eller öppna `config.yaml` direkt och fyll i:
    - `profil`: linje, universitet, årskurs
    - `plats`: orter och län du kan pendla till, om distans/utomlands är ok
    - `jobbtyper`: `sommarjobb`, `internship`, `trainee`, `exjobb`, `deltid`
@@ -31,7 +32,7 @@ källor ──► filtrering ──► rangordning ──► bara nya ──► 
 | Källa | Vad | Setup |
 |---|---|---|
 | Arbetsförmedlingen (JobTech) | Alla annonser i Platsbanken | Inget |
-| Greenhouse, Lever, SmartRecruiters, Teamtailor, Workday | Företagens egna karriärsidor | Lägg till företagsnamn i `config.yaml` |
+| Greenhouse, Lever, SmartRecruiters, Teamtailor, Recruitee, Workday | Företagens egna karriärsidor | Lägg till företagsnamn i `config.yaml` |
 | LinkedIn (via dina jobbaviseringar) | Jobben LinkedIn mejlar dig | Din Gmail + app-lösenord, se nedan |
 | Google Jobs (via SerpApi) | Googles jobbsök | Gratis API-nyckel, se nedan |
 
@@ -48,16 +49,30 @@ intresserad av. Namnet står i adressen till deras jobbsida:
 | `jobs.eu.lever.co/foretag` | `lever: ["eu:foretag"]` |
 | `jobs.smartrecruiters.com/Foretag` | `smartrecruiters: [Foretag]` |
 | `foretag.teamtailor.com` eller `karriar.foretag.se` (Teamtailor) | `teamtailor: [foretag]` / `teamtailor: [karriar.foretag.se]` |
-| `foretag.wd3.myworkdayjobs.com/Careers` | `workday: ["https://foretag.wd3.myworkdayjobs.com/Careers"]` |
+| `foretag.recruitee.com` | `recruitee: [foretag]` |
+| `foretag.wd3.myworkdayjobs.com/Careers` | `workday: ["https://foretag.wd3.myworkdayjobs.com/Careers"]` (experimentell) |
 
 **Filtrering.** En annons visas om den
-1. är en studentroll (innehåller ord som *sommarjobb*, *summer internship*, *praktik*, *trainee* beroende på `jobbtyper`),
+1. är en studentroll. Ord som *sommarjobb*, *summer internship* eller *sommarvikariat* (beroende på `jobbtyper`)
+   ska stå i titeln, eller i texten så länge de inte står som merit ("erfarenhet från sommarjobb är
+   meriterande" räknas inte). Platsbankens anställningsform *Sommarjobb / feriearbete* räknas alltid,
 2. ligger på någon av dina orter/län (eller distans/utomlands om du tillåtit det),
 3. matchar din linje, dina kategorier eller `extra_sokord` (hoppas över vid `bred_sokning: true`),
-4. inte har passerat sista ansökningsdag och inte innehåller något av `uteslut_ord`.
+4. inte har passerat sista ansökningsdag och inte har något av `uteslut_ord` i titeln.
 
-**Rangordning.** Träffar i titeln väger tyngst. Annonser som nämner ditt universitet får extra poäng.
-Om du går år 1–3 och annonsen verkar kräva masterstudenter eller "final year" får den en ⚠️-varning.
+**Poängsättning.** Varje annons får poäng och visas med 1–3 ★, bäst först:
+
+| | Poäng |
+|---|---|
+| Jobbtyp i titeln (t.ex. *Summer Intern*) | +3 per ord, max 2 |
+| Jobbtyp bara i texten | +1 |
+| Linje/kategori/egna sökord i titeln | +2 per ord |
+| Linje/kategori/egna sökord i texten | +0,5 per ord, max 6 |
+| Orten matchar / distans | +1,5 / +0,5 |
+| Favoritföretag | +3 |
+| Ditt universitet nämns | +2 |
+| Sista ansökningsdag inom en vecka | +1 (och en ⚠️) |
+| Verkar kräva masterstudent och du går år 1–3 | −2 (och en ⚠️) |
 
 ## Hur ofta den söker
 
@@ -117,14 +132,44 @@ Sätt `utskick.epost: true` och lägg till dessa under *Settings → Secrets and
 ### Discord eller Slack
 Sätt `utskick.webhook: true` och lägg webhook-adressen i secret `WEBHOOK_URL`.
 
-## Köra lokalt
+## Webbsidan
+
+`docs/` innehåller ett formulär som skapar `config.yaml`. Slå på det under
+*Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/docs`*.
+Sidan körs helt i webbläsaren och skickar ingenting någonstans.
+
+## Utveckling
 
 ```bash
-pip install -r requirements.txt
-python -m bevakare.main --dry-run          # visar resultatet, skickar och sparar inget
-python -m bevakare.main --alternativ       # listar linjer, kategorier och jobbtyper
-pytest -q
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pre-commit install                        # ruff körs automatiskt vid varje commit
+
+sommarjobb-bevakare --dry-run             # visar resultatet, skickar och sparar inget
+sommarjobb-bevakare --alternativ          # listar linjer, kategorier och jobbtyper
+pytest                                    # tester
+ruff check . && ruff format --check .     # lint och formatering
+mypy                                      # typkontroll
 ```
+
+Projektstruktur:
+
+```
+src/bevakare/
+  cli.py            kommandoraden
+  pipeline.py       hämta → filtrera → rangordna → skicka → spara
+  config.py         läser och validerar config.yaml
+  matcher.py        filtrering och poängsättning
+  taxonomy.py       ordlistor för linjer, kategorier och jobbtyper
+  schedule.py       hur ofta den söker
+  notify.py         GitHub-issue, e-post, webhook
+  options.py        valen som webbsidan visar (docs/options.json byggs härifrån)
+  sources/          en modul per källa, registry.py kopplar ihop dem med config
+docs/               webbsidan (GitHub Pages)
+tests/              pytest
+```
+
+Se [CONTRIBUTING.md](CONTRIBUTING.md) för hur du lägger till en källa eller en linje.
 
 ## Bra att veta
 

@@ -1,11 +1,20 @@
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 import yaml
 
 from . import taxonomy
+from .schedule import DAYS, INTERVALS
+
+log = logging.getLogger(__name__)
+
+
+class ConfigError(ValueError):
+    """Fel i config.yaml som användaren behöver rätta."""
 
 
 @dataclass
@@ -21,11 +30,12 @@ class Config:
     kategorier: list[str] = field(default_factory=list)
     extra_sokord: list[str] = field(default_factory=list)
     uteslut_ord: list[str] = field(default_factory=list)
+    favoritforetag: list[str] = field(default_factory=list)
     bred_sokning: bool = False
     max_per_utskick: int = 40
-    kallor: dict = field(default_factory=dict)
-    utskick: dict = field(default_factory=dict)
-    uppdatering: dict = field(default_factory=dict)
+    kallor: dict[str, Any] = field(default_factory=dict)
+    utskick: dict[str, Any] = field(default_factory=dict)
+    uppdatering: dict[str, Any] = field(default_factory=dict)
 
     # --- härledda listor ---
     @property
@@ -45,16 +55,18 @@ class Config:
 
     @property
     def place_terms(self) -> list[str]:
-        out = [o.lower() for o in self.orter] + [l.lower() for l in self.lan]
+        out = [o.lower() for o in self.orter] + [county.lower() for county in self.lan]
         return list(dict.fromkeys(out))
 
 
-def _as_list(v) -> list[str]:
+def _as_list(v: object) -> list[str]:
     if v is None:
         return []
     if isinstance(v, str):
         return [v]
-    return [str(x) for x in v]
+    if isinstance(v, (list, tuple, set)):
+        return [str(x) for x in v]
+    return [str(v)]
 
 
 def load_config(path: str | Path) -> Config:
@@ -73,23 +85,29 @@ def load_config(path: str | Path) -> Config:
         kategorier=[s.lower() for s in _as_list(raw.get("kategorier"))],
         extra_sokord=[s.lower() for s in _as_list(raw.get("extra_sokord"))],
         uteslut_ord=[s.lower() for s in _as_list(raw.get("uteslut_ord"))],
+        favoritforetag=[s.lower() for s in _as_list(raw.get("favoritforetag"))],
         bred_sokning=bool(raw.get("bred_sokning", False)),
         max_per_utskick=int(raw.get("max_per_utskick", 40)),
         kallor=raw.get("kallor", {}) or {},
         utskick=raw.get("utskick", {}) or {},
         uppdatering=raw.get("uppdatering", {}) or {},
     )
+    _validate(cfg)
+    return cfg
+
+
+def _validate(cfg: Config) -> None:
     unknown_types = [t for t in cfg.jobbtyper if t not in taxonomy.JOB_TYPES]
     if unknown_types:
-        print(f"Obs: okända jobbtyper {unknown_types} används som fritext. "
-              f"Kända: {sorted(taxonomy.JOB_TYPES)}")
+        log.warning(
+            "Okända jobbtyper %s används som fritext. Kända: %s", unknown_types, sorted(taxonomy.JOB_TYPES)
+        )
     if cfg.linje and cfg.linje not in taxonomy.PROGRAMS:
-        print(f"Obs: linjen '{cfg.linje}' finns inte i ordlistan, används som fritext. "
-              f"Kända: {sorted(taxonomy.PROGRAMS)}")
-    from .schedule import DAYS, INTERVALS
-    iv = str(cfg.uppdatering.get("intervall", "dagligen")).lower().replace(" ", "_")
-    if iv not in INTERVALS:
-        raise ValueError(f"uppdatering.intervall '{iv}' finns inte. Välj en av: {', '.join(INTERVALS)}")
+        log.warning("Linjen '%s' finns inte i ordlistan och används som fritext.", cfg.linje)
+    interval = str(cfg.uppdatering.get("intervall", "dagligen")).lower().replace(" ", "_")
+    if interval not in INTERVALS:
+        raise ConfigError(
+            f"uppdatering.intervall '{interval}' finns inte. Välj en av: {', '.join(INTERVALS)}"
+        )
     if str(cfg.uppdatering.get("veckodag", "måndag")).lower() not in DAYS:
-        raise ValueError(f"uppdatering.veckodag måste vara en av: {', '.join(DAYS)}")
-    return cfg
+        raise ConfigError(f"uppdatering.veckodag måste vara en av: {', '.join(DAYS)}")

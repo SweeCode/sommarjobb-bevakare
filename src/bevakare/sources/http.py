@@ -28,7 +28,7 @@ def strip_html(s: str | None) -> str:
     return re.sub(r"\s+", " ", html.unescape(s)).strip()
 
 
-def parse_date(v) -> date | None:
+def parse_date(v: object) -> date | None:
     if v in (None, ""):
         return None
     if isinstance(v, (int, float)):  # millisekunder (Lever)

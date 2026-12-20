@@ -5,12 +5,8 @@ from datetime import date
 
 from .config import Config
 from .models import Job
-from .taxonomy import LATE_STUDY_HINTS, SENIOR_WORDS
-from .textmatch import find_terms, has_any
-
-STRONG_DESC = re.compile(
-    r"(sommarjobb|sommarpraktik|summer internship|summer job|internship|praktikplats)"
-    r"\s+(20\d\d|för studenter|for students|sommaren|summer 20\d\d)")
+from .taxonomy import LATE_STUDY_HINTS, MERIT_CONTEXT, SENIOR_WORDS, TITLE_ONLY_TYPE_TERMS
+from .textmatch import _pattern, find_terms, has_any
 
 REMOTE_WORDS = ["distans", "remote", "hybrid", "på distans", "work from home"]
 SWEDEN_WORDS = ["sverige", "sweden", "län", "stockholm", "göteborg", "malmö", "uppsala"]
@@ -28,12 +24,40 @@ UNIVERSITY_ALIASES = {
 }
 
 
+PLATSBANKEN_SUMMER = "sommarjobb / feriearbete"  # Platsbankens anställningsform
+
+
+def desc_type_hits(text: str, terms: list[str], window: int = 70) -> list[str]:
+    """Jobbtyp-ord i brödtexten som inte står i ett merit-sammanhang."""
+    if PLATSBANKEN_SUMMER in text:
+        return ["sommarjobb (anställningsform)"]
+    hits = []
+    for t in terms:
+        if t in TITLE_ONLY_TYPE_TERMS:
+            continue
+        for m in _pattern(t).finditer(text):
+            ctx = text[max(0, m.start() - window) : m.end() + window]
+            if not has_any(ctx, MERIT_CONTEXT):
+                hits.append(t)
+                break
+    return hits
+
+
 def _clean(s: str) -> str:
     return s.lower()
 
 
 def evaluate(job: Job, cfg: Config, today: date) -> bool:
-    """Bedömer en annons. Sätter score/reasons/warnings och returnerar om den ska visas."""
+    """Bedömer en annons. Sätter score/reasons/warnings och returnerar om den ska visas.
+
+    Poäng (högst först i utskicket):
+      +3 per jobbtyp-ord i titeln (max 2), +1 om jobbtypen bara står i texten
+      +2 per linje/kategori-ord i titeln, +0.5 per ord i texten (max 6)
+      +1.5 om orten matchar, +0.5 om distans
+      +3 favoritföretag, +2 om ditt universitet nämns
+      +1 om sista ansökningsdag är inom en vecka
+      -2 om annonsen verkar kräva att man kommit längre i studierna
+    """
     title = _clean(job.title)
     text = job.text
 
@@ -42,11 +66,11 @@ def evaluate(job: Job, cfg: Config, today: date) -> bool:
     if cfg.uteslut_ord and has_any(title, cfg.uteslut_ord):
         return False
 
-    # Studentrollen måste synas i titeln. I brödtexten står "sommarjobb" och "praktik"
-    # oftast som meriter ("erfarenhet från sommarjobb är meriterande"), så där räknas
-    # bara tydliga formuleringar som "summer internship 2027" eller "sommarjobb för studenter".
+    # Jobbtypen kan stå i titeln eller i texten. I texten räknas den bara om den inte
+    # står som merit ("erfarenhet från sommarjobb är meriterande").
     type_title = find_terms(title, cfg.type_terms)
-    type_any = type_title or [m.group(0) for m in [STRONG_DESC.search(text)] if m]
+    type_desc = [] if type_title else desc_type_hits(text, cfg.type_terms)
+    type_any = type_title or type_desc
     if not type_any:
         return False
     if not type_title and has_any(title, SENIOR_WORDS):
@@ -71,11 +95,26 @@ def evaluate(job: Job, cfg: Config, today: date) -> bool:
     # Relevant = träff i titeln, eller minst två olika träffar i texten.
     if not cfg.bred_sokning and cfg.relevance_terms and not (rel_title or len(rel_any) >= 2):
         return False
+    # Står jobbtypen bara i texten krävs en relevant titel (eller Platsbankens anställningsform
+    # "sommarjobb" plus tydlig relevans i texten), annars blir det för mycket brus.
+    strong_type = PLATSBANKEN_SUMMER in text
+    if (
+        not cfg.bred_sokning
+        and cfg.relevance_terms
+        and not type_title
+        and not rel_title
+        and not (strong_type and len(rel_any) >= 2)
+    ):
+        return False
 
-    score = 3.0 * len(type_title) + (1.0 if type_any else 0)
+    score = 3.0 * min(len(type_title), 2) + (1.0 if type_desc else 0)
     score += 2.0 * len(rel_title) + 0.5 * min(len(rel_any), 6)
     score += 1.5 if place_hits and place_hits != ["(alla orter)"] else 0.5 if remote else 0
-    reasons = [f"typ: {', '.join(dict.fromkeys(type_any))[:60]}"]
+    reasons = [
+        "typ: "
+        + ", ".join(dict.fromkeys(t.rstrip("*") for t in type_any))[:60]
+        + ("" if type_title else " (i texten)")
+    ]
     if rel_any:
         reasons.append("matchar: " + ", ".join(t.rstrip("*-") for t in rel_any[:4]))
     if country_only:
@@ -84,6 +123,10 @@ def evaluate(job: Job, cfg: Config, today: date) -> bool:
         reasons.append("distans")
     if abroad and not place_hits:
         reasons.append("utomlands")
+
+    if cfg.favoritforetag and has_any(_clean(job.company) + " " + title, cfg.favoritforetag):
+        score += 3
+        reasons.append("favoritföretag")
 
     if cfg.universitet:
         aliases = UNIVERSITY_ALIASES.get(cfg.universitet.lower(), [cfg.universitet.lower()])
@@ -95,7 +138,7 @@ def evaluate(job: Job, cfg: Config, today: date) -> bool:
     if cfg.arskurs < 4:
         hits = find_terms(text, LATE_STUDY_HINTS["master"])
         if hits:
-            warnings.append(f"kan kräva att du kommit längre i studierna (\"{hits[0]}\")")
+            warnings.append(f'kan kräva att du kommit längre i studierna ("{hits[0]}")')
             score -= 2
     if job.deadline and (job.deadline - today).days <= 7:
         warnings.append("sista ansökningsdag inom en vecka")
