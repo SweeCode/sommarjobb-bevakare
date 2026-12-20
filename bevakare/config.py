@@ -1,0 +1,87 @@
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import yaml
+
+from . import taxonomy
+
+
+@dataclass
+class Config:
+    linje: str = ""
+    universitet: str = ""
+    arskurs: int = 1
+    orter: list[str] = field(default_factory=list)
+    lan: list[str] = field(default_factory=list)
+    distans: bool = True
+    utomlands: bool = False
+    jobbtyper: list[str] = field(default_factory=lambda: ["sommarjobb", "internship"])
+    kategorier: list[str] = field(default_factory=list)
+    extra_sokord: list[str] = field(default_factory=list)
+    uteslut_ord: list[str] = field(default_factory=list)
+    bred_sokning: bool = False
+    max_per_utskick: int = 40
+    kallor: dict = field(default_factory=dict)
+    utskick: dict = field(default_factory=dict)
+
+    # --- härledda listor ---
+    @property
+    def type_terms(self) -> list[str]:
+        out: list[str] = []
+        for t in self.jobbtyper:
+            out += taxonomy.JOB_TYPES.get(t, [t])
+        return out
+
+    @property
+    def relevance_terms(self) -> list[str]:
+        out: list[str] = list(self.extra_sokord)
+        out += taxonomy.PROGRAMS.get(self.linje, [self.linje] if self.linje else [])
+        for k in self.kategorier:
+            out += taxonomy.CATEGORIES.get(k, [k])
+        return list(dict.fromkeys(t.lower() for t in out if t))
+
+    @property
+    def place_terms(self) -> list[str]:
+        out = [o.lower() for o in self.orter] + [l.lower() for l in self.lan]
+        return list(dict.fromkeys(out))
+
+
+def _as_list(v) -> list[str]:
+    if v is None:
+        return []
+    if isinstance(v, str):
+        return [v]
+    return [str(x) for x in v]
+
+
+def load_config(path: str | Path) -> Config:
+    raw = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
+    profil = raw.get("profil", {}) or {}
+    plats = raw.get("plats", {}) or {}
+    cfg = Config(
+        linje=str(profil.get("linje", "")).strip().lower(),
+        universitet=str(profil.get("universitet", "")).strip(),
+        arskurs=int(profil.get("arskurs", 1) or 1),
+        orter=_as_list(plats.get("orter")),
+        lan=_as_list(plats.get("lan")),
+        distans=bool(plats.get("distans", True)),
+        utomlands=bool(plats.get("utomlands", False)),
+        jobbtyper=[s.lower() for s in _as_list(raw.get("jobbtyper") or ["sommarjobb", "internship"])],
+        kategorier=[s.lower() for s in _as_list(raw.get("kategorier"))],
+        extra_sokord=[s.lower() for s in _as_list(raw.get("extra_sokord"))],
+        uteslut_ord=[s.lower() for s in _as_list(raw.get("uteslut_ord"))],
+        bred_sokning=bool(raw.get("bred_sokning", False)),
+        max_per_utskick=int(raw.get("max_per_utskick", 40)),
+        kallor=raw.get("kallor", {}) or {},
+        utskick=raw.get("utskick", {}) or {},
+    )
+    unknown_types = [t for t in cfg.jobbtyper if t not in taxonomy.JOB_TYPES]
+    if unknown_types:
+        print(f"Obs: okända jobbtyper {unknown_types} används som fritext. "
+              f"Kända: {sorted(taxonomy.JOB_TYPES)}")
+    if cfg.linje and cfg.linje not in taxonomy.PROGRAMS:
+        print(f"Obs: linjen '{cfg.linje}' finns inte i ordlistan, används som fritext. "
+              f"Kända: {sorted(taxonomy.PROGRAMS)}")
+    return cfg

@@ -1,0 +1,44 @@
+name: Bevaka sommarjobb
+
+on:
+  schedule:
+    - cron: "30 4 * * *"   # 05:30 svensk vintertid / 06:30 sommartid (GitHub kan vara lite sen)
+  workflow_dispatch: {}      # kör manuellt från fliken Actions
+
+permissions:
+  contents: write   # spara vilka annonser som redan skickats
+  issues: write     # skapa morgonens issue
+
+concurrency:
+  group: bevaka
+  cancel-in-progress: false
+
+jobs:
+  bevaka:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Sök och skicka
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+        run: python -m bevakare.main
+      - name: Spara vad som skickats
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/seen.json digests/ || true
+          git diff --cached --quiet || git commit -m "Uppdatera sedda annonser $(date +%F)"
+          git push

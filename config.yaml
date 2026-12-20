@@ -1,0 +1,65 @@
+# ============================================================
+#  Inställningar för sommarjobbsbevakaren
+#  Ändra direkt här på GitHub (pennan uppe till höger) och spara.
+#  Nästa morgon används de nya inställningarna.
+# ============================================================
+
+profil:
+  # Din utbildning. Kända linjer: industriell ekonomi, datateknik, datavetenskap,
+  # teknisk fysik, elektroteknik, maskinteknik, teknisk kemi, bioteknik,
+  # samhällsbyggnad, energi och miljö, medicinsk teknik, ekonomi, nationalekonomi,
+  # systemvetenskap, statistik, juridik. Annat fungerar också (används som sökord).
+  linje: industriell ekonomi
+  universitet: LTU          # t.ex. KTH, LTU, Chalmers, LTH, LiU, UU, SU, HHS, UmU
+  arskurs: 1                # vilket år du går nu. Under 4 => varning för annonser som kräver master
+
+plats:
+  # Annonsen visas om orten eller länet finns med i annonsens platsuppgift.
+  orter: [Stockholm, Solna, Sundbyberg, Kista, Nacka, Lidingö, Danderyd, Täby, Sollentuna,
+          Järfälla, Huddinge, Södertälje, Uppsala, Upplands Väsby, Sigtuna, Märsta, Arlanda]
+  lan: [Stockholms län]
+  distans: true             # ta med distans-/remote-jobb
+  utomlands: false          # ta med jobb utanför Sverige
+
+# Vilka typer av jobb: sommarjobb, internship, trainee, exjobb, deltid
+jobbtyper: [sommarjobb, internship]
+
+# Vilka områden du vill jobba inom: ingenjör, tech, finans, konsult, ekonomi,
+# industri, energi, life science, offentlig sektor
+kategorier: [ingenjör, tech, finans, konsult]
+
+# true = visa ALLA sommarjobb/internships på dina orter, oavsett linje och kategori.
+bred_sokning: false
+
+# Egna ord som gör en annons relevant, och ord som gör att den aldrig visas.
+extra_sokord: [quant, private equity, supply chain]
+uteslut_ord: [undersköterska, sjuksköterska, lokalvård, städ, barnskötare, personlig assistent,
+              lagerarbetare, kassa, butikssäljare, telefonförsäljning, körkort c]
+
+max_per_utskick: 40
+
+# ------------------------------------------------------------
+# Källor
+# ------------------------------------------------------------
+kallor:
+  # Arbetsförmedlingens annonsdatabas (alla annonser i Platsbanken). Ingen nyckel behövs.
+  jobtech:
+    dagar_bakat: 120        # hur gamla annonser som söks (många sommarjobb läggs ut i okt-dec)
+    extra_fragor: [sommarjobb ingenjör, sommarjobb ekonomi, summer internship 2027]
+
+  # Företag som publicerar jobb via egna rekryteringssystem. Namnet är det som står
+  # i adressen till deras karriärsida. Se README för hur man hittar det.
+  greenhouse: []
+  lever: [spotify]
+  smartrecruiters: []
+  teamtailor: []
+  workday: []
+
+# ------------------------------------------------------------
+# Utskick varje morgon
+# ------------------------------------------------------------
+utskick:
+  github_issue: true        # skapar en issue i repot -> GitHub mejlar dig. Kräver ingen setup.
+  epost: false              # eget mejl via SMTP (se README, kräver secrets)
+  webhook: false            # Discord/Slack (se README, kräver secret WEBHOOK_URL)
+  skicka_tomma: false       # skicka även när det inte finns något nytt
