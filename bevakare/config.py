@@ -25,6 +25,7 @@ class Config:
     max_per_utskick: int = 40
     kallor: dict = field(default_factory=dict)
     utskick: dict = field(default_factory=dict)
+    uppdatering: dict = field(default_factory=dict)
 
     # --- härledda listor ---
     @property
@@ -76,6 +77,7 @@ def load_config(path: str | Path) -> Config:
         max_per_utskick=int(raw.get("max_per_utskick", 40)),
         kallor=raw.get("kallor", {}) or {},
         utskick=raw.get("utskick", {}) or {},
+        uppdatering=raw.get("uppdatering", {}) or {},
     )
     unknown_types = [t for t in cfg.jobbtyper if t not in taxonomy.JOB_TYPES]
     if unknown_types:
@@ -84,4 +86,10 @@ def load_config(path: str | Path) -> Config:
     if cfg.linje and cfg.linje not in taxonomy.PROGRAMS:
         print(f"Obs: linjen '{cfg.linje}' finns inte i ordlistan, används som fritext. "
               f"Kända: {sorted(taxonomy.PROGRAMS)}")
+    from .schedule import DAYS, INTERVALS
+    iv = str(cfg.uppdatering.get("intervall", "dagligen")).lower().replace(" ", "_")
+    if iv not in INTERVALS:
+        raise ValueError(f"uppdatering.intervall '{iv}' finns inte. Välj en av: {', '.join(INTERVALS)}")
+    if str(cfg.uppdatering.get("veckodag", "måndag")).lower() not in DAYS:
+        raise ValueError(f"uppdatering.veckodag måste vara en av: {', '.join(DAYS)}")
     return cfg

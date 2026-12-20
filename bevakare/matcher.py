@@ -8,6 +8,10 @@ from .models import Job
 from .taxonomy import LATE_STUDY_HINTS, SENIOR_WORDS
 from .textmatch import find_terms, has_any
 
+STRONG_DESC = re.compile(
+    r"(sommarjobb|sommarpraktik|summer internship|summer job|internship|praktikplats)"
+    r"\s+(20\d\d|för studenter|for students|sommaren|summer 20\d\d)")
+
 REMOTE_WORDS = ["distans", "remote", "hybrid", "på distans", "work from home"]
 SWEDEN_WORDS = ["sverige", "sweden", "län", "stockholm", "göteborg", "malmö", "uppsala"]
 
@@ -35,11 +39,14 @@ def evaluate(job: Job, cfg: Config, today: date) -> bool:
 
     if job.deadline and job.deadline < today:
         return False
-    if cfg.uteslut_ord and has_any(text, cfg.uteslut_ord):
+    if cfg.uteslut_ord and has_any(title, cfg.uteslut_ord):
         return False
 
+    # Studentrollen måste synas i titeln. I brödtexten står "sommarjobb" och "praktik"
+    # oftast som meriter ("erfarenhet från sommarjobb är meriterande"), så där räknas
+    # bara tydliga formuleringar som "summer internship 2027" eller "sommarjobb för studenter".
     type_title = find_terms(title, cfg.type_terms)
-    type_any = type_title or find_terms(text, cfg.type_terms)
+    type_any = type_title or [m.group(0) for m in [STRONG_DESC.search(text)] if m]
     if not type_any:
         return False
     if not type_title and has_any(title, SENIOR_WORDS):
@@ -50,6 +57,9 @@ def evaluate(job: Job, cfg: Config, today: date) -> bool:
     place_hits = find_terms(loc, cfg.place_terms) if cfg.place_terms else ["(alla orter)"]
     if not place_hits and not loc.strip():
         place_hits = find_terms(text, cfg.place_terms)
+    country_only = loc.strip(" ,") in {"sweden", "sverige", "se"}
+    if not place_hits and country_only:
+        place_hits = ["Sverige (ort ej angiven)"]
     remote = cfg.distans and has_any(loc + " " + title, REMOTE_WORDS)
     abroad = cfg.utomlands and loc.strip() and not has_any(loc, SWEDEN_WORDS)
     if not (place_hits or remote or abroad):
@@ -58,7 +68,8 @@ def evaluate(job: Job, cfg: Config, today: date) -> bool:
     # Relevans för linje/kategorier
     rel_title = find_terms(title, cfg.relevance_terms)
     rel_any = find_terms(text, cfg.relevance_terms)
-    if not cfg.bred_sokning and cfg.relevance_terms and not rel_any:
+    # Relevant = träff i titeln, eller minst två olika träffar i texten.
+    if not cfg.bred_sokning and cfg.relevance_terms and not (rel_title or len(rel_any) >= 2):
         return False
 
     score = 3.0 * len(type_title) + (1.0 if type_any else 0)
@@ -66,7 +77,9 @@ def evaluate(job: Job, cfg: Config, today: date) -> bool:
     score += 1.5 if place_hits and place_hits != ["(alla orter)"] else 0.5 if remote else 0
     reasons = [f"typ: {', '.join(dict.fromkeys(type_any))[:60]}"]
     if rel_any:
-        reasons.append(f"matchar: {', '.join(rel_any[:4])}")
+        reasons.append("matchar: " + ", ".join(t.rstrip("*-") for t in rel_any[:4]))
+    if country_only:
+        reasons.append("ort ej angiven, bara Sverige")
     if remote and not place_hits:
         reasons.append("distans")
     if abroad and not place_hits:

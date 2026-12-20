@@ -75,7 +75,22 @@ def smartrecruiters(slug: str) -> list[Job]:
             ))
         offset += 100
         if offset >= data.get("totalFound", 0) or not data.get("content"):
-            return out
+            break
+    # Listan saknar annonstext. Hämta den bara för studentroller, så blir det få anrop.
+    for job in out:
+        if STUDENT_TITLE.search(job.title.lower()):
+            try:
+                pid = job.id.split(":", 1)[1]
+                d = s.get(f"https://api.smartrecruiters.com/v1/companies/{slug}/postings/{pid}", timeout=30)
+                d.raise_for_status()
+                sections = (d.json().get("jobAd") or {}).get("sections") or {}
+                job.description += " " + " ".join(strip_html((v or {}).get("text")) for v in sections.values())
+            except Exception:
+                pass
+    return out
+
+
+STUDENT_TITLE = re.compile(r"intern|summer|sommar|trainee|student|thesis|exjobb|examensarbete|praktik|graduate")
 
 
 def teamtailor(domain: str) -> list[Job]:

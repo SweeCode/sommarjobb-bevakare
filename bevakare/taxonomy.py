@@ -32,7 +32,7 @@ PROGRAMS: dict[str, list[str]] = {
                             "produktion", "project", "projekt"],
     "datateknik": ["software", "mjukvara", "developer", "utvecklare", "programmering", "backend",
                    "frontend", "fullstack", "data engineer", "devops", "cloud", "it-*", "systemutveckl*"],
-    "datavetenskap": ["software", "developer", "utvecklare", "machine learning", "ai", "data science",
+    "datavetenskap": ["software", "developer", "utvecklare", "machine learning", "artificial intelligence", "data science",
                       "algorithm", "backend", "computer science"],
     "teknisk fysik": ["physics", "fysik", "quant", "modellering", "simulation", "machine learning",
                       "data science", "r&d", "research", "optimering"],
@@ -59,7 +59,7 @@ PROGRAMS: dict[str, list[str]] = {
 # Bransch/inriktning man vill jobba inom
 CATEGORIES: dict[str, list[str]] = {
     "ingenjör": ["engineer", "ingenjör", "engineering", "r&d", "teknik", "technical", "konstruktion"],
-    "tech": ["software", "developer", "utvecklare", "data", "it-*", "tech", "ai", "cloud",
+    "tech": ["software", "developer", "utvecklare", "data engineer*", "data scien*", "it-*", "tech", "artificial intelligence", "machine learning", "cloud",
              "product", "produkt", "cyber"],
     "finans": ["finance", "finans", "bank", "investment", "asset management", "kapitalförvaltning",
                "trading", "markets", "private equity", "venture", "corporate finance", "m&a",

@@ -31,12 +31,24 @@ kategorier: [ingenjör, tech, finans, konsult]
 # true = visa ALLA sommarjobb/internships på dina orter, oavsett linje och kategori.
 bred_sokning: false
 
-# Egna ord som gör en annons relevant, och ord som gör att den aldrig visas.
+# Egna ord som gör en annons relevant, och ord i TITELN som gör att den aldrig visas.
 extra_sokord: [quant, private equity, supply chain]
-uteslut_ord: [undersköterska, sjuksköterska, lokalvård, städ, barnskötare, personlig assistent,
-              lagerarbetare, kassa, butikssäljare, telefonförsäljning, körkort c]
+uteslut_ord: [undersköterska, sjuksköterska, vårdbiträde, lokalvård*, städ*, barnskötare,
+              personlig assistent, lager*, kassa*, butik*, säljare, telefonförsäljning,
+              chaufför*, budbil*, väktare, skyddsvakt*, vaktmästare, servitör*, kock, diskare,
+              truckförare, militär*, lärare, förskollärare, fritidsledare]
 
 max_per_utskick: 40
+
+# Hur ofta bevakaren söker efter nya jobb (svensk tid).
+#   intervall: varje_timme, var_3e_timme, var_6e_timme, var_12e_timme,
+#              två_gånger_per_dag, dagligen, vardagar, veckovis
+#   klockslag: när på dagen (för två_gånger_per_dag, dagligen, vardagar, veckovis)
+#   veckodag:  bara för veckovis
+uppdatering:
+  intervall: dagligen
+  klockslag: "06:00"
+  veckodag: måndag
 
 # ------------------------------------------------------------
 # Källor
@@ -49,11 +61,34 @@ kallor:
 
   # Företag som publicerar jobb via egna rekryteringssystem. Namnet är det som står
   # i adressen till deras karriärsida. Se README för hur man hittar det.
-  greenhouse: []
-  lever: [spotify]
-  smartrecruiters: []
+  greenhouse: [truecaller, mentimeter, yubico, wolt, databricks, adyen]
+  lever: []
+  smartrecruiters: [AFRY, Vattenfall, NCC, Sobi]
   teamtailor: []
   workday: []
+
+  # LinkedIn via dina egna jobbaviseringar (gratis, följer LinkedIns villkor).
+  # 1) Skapa jobbaviseringar på LinkedIn, t.ex. "summer internship" i Stockholm, dagligen, till din Gmail.
+  # 2) Lägg IMAP_USER (din Gmail) och IMAP_PASSWORD (Gmail app-lösenord) som secrets.
+  # 3) Sätt pa: true nedan.
+  linkedin:
+    mejl:
+      pa: false
+      dagar_bakat: 3
+    # Direkt hämtning från LinkedIns publika jobbsök. Bryter mot LinkedIns villkor och
+    # blockeras ofta från GitHub. Avstängd som standard, använd på egen risk.
+    direkt:
+      pa: false
+      sokord: [summer internship, sommarjobb]
+      platser: [Stockholm]
+
+  # Googles jobbsök via SerpApis gratisnivå. Kräver gratiskonto + secret SERPAPI_KEY.
+  # Bevakaren räknar sökningarna och stannar vid taket, så det blir aldrig en kostnad.
+  google_jobs:
+    pa: false
+    sokningar: [summer internship 2027, sommarjobb student, summer analyst 2027, trainee 2027]
+    sokningar_per_dag: 1
+    max_sokningar_per_manad: 90
 
 # ------------------------------------------------------------
 # Utskick varje morgon
