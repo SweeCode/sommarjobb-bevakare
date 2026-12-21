@@ -7,14 +7,13 @@ Allt är gratis. Det tar ungefär 10 minuter. Du behöver bara ett GitHub-konto.
 
 1. [Välj: fork eller privat kopia](#1-välj-fork-eller-privat-kopia)
 2. [Skapa din kopia](#2-skapa-din-kopia)
-3. [Töm den tidigare ägarens data](#3-töm-den-tidigare-ägarens-data)
-4. [Slå på Actions och Issues](#4-slå-på-actions-och-issues)
-5. [Fyll i din profil (config.yaml)](#5-fyll-i-din-profil-configyaml)
-6. [Lägg till secrets (valfritt)](#6-lägg-till-secrets-valfritt)
-7. [Provkör](#7-provkör)
-8. [Köra på din egen dator (valfritt)](#8-köra-på-din-egen-dator-valfritt)
-9. [Hämta uppdateringar](#9-hämta-uppdateringar)
-10. [Felsökning](#10-felsökning)
+3. [Slå på Actions och Issues](#3-slå-på-actions-och-issues)
+4. [Fyll i din profil (config.yaml)](#4-fyll-i-din-profil-configyaml)
+5. [Lägg till secrets (valfritt)](#5-lägg-till-secrets-valfritt)
+6. [Provkör](#6-provkör)
+7. [Köra på din egen dator (valfritt)](#7-köra-på-din-egen-dator-valfritt)
+8. [Hämta uppdateringar](#8-hämta-uppdateringar)
+9. [Felsökning](#9-felsökning)
 
 ---
 
@@ -41,7 +40,8 @@ Allt är gratis. Det tar ungefär 10 minuter. Du behöver bara ett GitHub-konto.
 
 1. Skapa ett nytt, **tomt** repo på GitHub: <https://github.com/new>. Välj ett namn, t.ex.
    `sommarjobb-bevakare`, välj **Private** och kryssa **inte** i README, .gitignore eller licens.
-2. Klona originalet och ladda upp det till ditt nya repo (byt `DITT-NAMN`):
+2. Klona originalet och ladda upp det till ditt nya repo (byt `DITT-NAMN`). Bara `main` följer med,
+   och den innehåller ingen data från någon annan:
 
    ```bash
    git clone https://github.com/SweeCode/sommarjobb-bevakare.git
@@ -56,27 +56,12 @@ Allt är gratis. Det tar ungefär 10 minuter. Du behöver bara ett GitHub-konto.
    Saknar du git? Använd i stället **Import repository** på <https://github.com/new/import> med
    adressen `https://github.com/SweeCode/sommarjobb-bevakare` och välj *Private*.
 
-## 3. Töm den tidigare ägarens data
+Du börjar alltid från noll. Det bevakaren sparar (vilka annonser du fått och listorna per dag) ligger
+inte på `main` utan på grenen `bevakar-data`, som skapas automatiskt första gången din bevakare kör.
+Följer originalets `bevakar-data` med i kopian märker bevakaren att den hör till ett annat repo och
+börjar om.
 
-Repot innehåller listan över annonser som den tidigare ägaren redan fått. Töm den, annars hoppar
-din bevakare över de jobben och första körningen blir fel.
-
-På GitHub (eller lokalt om du klonat):
-
-1. Öppna `data/seen.json`, klicka på pennan, ersätt innehållet med `{}` och klicka **Commit changes**.
-2. Ta bort `data/senaste_korning.json` och `data/serpapi_usage.json` om de finns
-   (öppna filen → **…** uppe till höger → *Delete file*).
-3. Ta bort filerna i `digests/` utom `.gitkeep`.
-
-Lokalt motsvarar det:
-
-```bash
-echo '{}' > data/seen.json
-rm -f data/senaste_korning.json data/serpapi_usage.json digests/*.md
-git commit -am "Börja om med tom data" && git push
-```
-
-## 4. Slå på Actions och Issues
+## 3. Slå på Actions och Issues
 
 1. Gå till fliken **Actions** i ditt repo. I en fork står det att workflows är avstängda: klicka
    **I understand my workflows, go ahead and enable them**.
@@ -88,7 +73,7 @@ git commit -am "Börja om med tom data" && git push
 Behörigheterna (läsa/skriva repot och skapa issues) står redan i workflow-filen. Du behöver inte
 ändra något under *Settings → Actions*.
 
-## 5. Fyll i din profil (config.yaml)
+## 4. Fyll i din profil (config.yaml)
 
 **Enklast, med webbsidan:**
 
@@ -114,7 +99,7 @@ Behörigheterna (läsa/skriva repot och skapa issues) står redan i workflow-fil
 | `uppdatering.intervall` | `dagligen` (eller `varje_timme`, `vardagar`, `veckovis` …) |
 | `greenhouse`, `smartrecruiters` … | företag vars egna karriärsidor ska bevakas, se README |
 
-## 6. Lägg till secrets (valfritt)
+## 5. Lägg till secrets (valfritt)
 
 Utan secrets fungerar bevakaren direkt: den söker i Arbetsförmedlingen och företagens karriärsidor
 och skapar en issue. Secrets behövs bara för de extra funktionerna nedan.
@@ -146,18 +131,19 @@ så det blir aldrig en kostnad. Läs gärna SerpApis villkor för gratisnivån.
 
 > Lägg aldrig lösenord eller nycklar i `config.yaml`. Den filen syns för alla i ett publikt repo.
 
-## 7. Provkör
+## 6. Provkör
 
 1. Gå till **Actions → Bevaka sommarjobb → Run workflow → Run workflow**.
 2. Vänta någon minut och klicka på körningen. Alla steg ska ha en grön bock.
 3. Öppna fliken **Issues**. Hittade den något finns en ny issue med etiketten `sommarjobb`.
    Hittade den inget skapas ingen issue (sätt `utskick.skicka_tomma: true` om du vill få en ändå).
-   Listan finns också i mappen `digests/`.
+   Listan finns också i mappen `digests/` på grenen `bevakar-data`
+   (`https://github.com/DITT-NAMN/sommarjobb-bevakare/tree/bevakar-data/digests`).
 
 Första körningen visar de bästa träffarna och markerar allt annat som sett. Därefter får du bara nya
 annonser, så ofta du valt i `uppdatering`.
 
-## 8. Köra på din egen dator (valfritt)
+## 7. Köra på din egen dator (valfritt)
 
 Bra för att prova filtren innan du ändrar på GitHub. Kräver Python 3.10 eller nyare.
 
@@ -172,38 +158,32 @@ sommarjobb-bevakare --alternativ   # listar linjer, kategorier och jobbtyper
 ```
 
 Vill du prova mejl eller LinkedIn lokalt, sätt samma namn som miljövariabler först, t.ex.
-`export IMAP_USER=... IMAP_PASSWORD=...`. Utan `--dry-run` sparar den `data/seen.json` på din dator.
-Committa inte den om bevakaren också körs på GitHub, så blandas de inte ihop.
+`export IMAP_USER=... IMAP_PASSWORD=...`. Utan `--dry-run` sparar den `data/` och `digests/` på din dator.
+De mapparna ignoreras av git, så de blandas aldrig ihop med det som sparas på GitHub.
 
-## 9. Hämta uppdateringar
+## 8. Hämta uppdateringar
 
-Originalets egen bevakare sparar sina data i `data/` och `digests/` varje dag, så de filerna skiljer
-sig nästan alltid från dina. Behåll alltid **dina** versioner av dem och av `config.yaml`.
+Eftersom all data ligger på grenen `bevakar-data` kan du uppdatera `main` utan att något av ditt
+försvinner. Det enda som kan krocka är `config.yaml`, om originalet har ändrat den.
 
 - **Fork:** klicka **Sync fork → Update branch** på repots startsida. Säger GitHub att det finns
-  konflikter, klicka **inte** *Discard commits* (då försvinner din profil). Gör som för en privat kopia
-  nedan i stället.
+  konflikter, klicka **inte** *Discard commits* (då försvinner din profil). Gör som nedan i stället.
 - **Privat kopia** (eller fork med konflikter), i din lokala kopia:
 
   ```bash
   git pull upstream main
-  # vid konflikt: behåll dina egna filer
-  git checkout --ours config.yaml data/ digests/
-  git add config.yaml data/ digests/
-  git commit --no-edit
+  # vid konflikt i config.yaml: behåll din egen
+  git checkout --ours config.yaml && git add config.yaml && git commit --no-edit
   git push
   ```
 
-  Säger git att en fil *does not have our version* (du har tagit bort den), ta bort den igen med
-  `git rm <filen>` innan `git commit`.
-
   I en fork lägger du först till originalet: `git remote add upstream https://github.com/SweeCode/sommarjobb-bevakare.git`.
 
-## 10. Felsökning
+## 9. Felsökning
 
 | Problem | Lösning |
 |---|---|
-| Ingen issue skapas | Kolla att Issues är påslaget (steg 4). Står det *Inga nya annonser* i loggen fanns inget nytt. |
+| Ingen issue skapas | Kolla att Issues är påslaget (steg 3). Står det *Inga nya annonser* i loggen fanns inget nytt. |
 | Issues skapas men inget mejl från GitHub | Klicka **Watch → All Activity**, och kolla *Settings → Notifications* på ditt GitHub-konto. |
 | Körningen är röd i Actions | Öppna steget *Sök och skicka*. Felet står där (t.ex. fel app-lösenord). Lösenord och nycklar visas aldrig. |
 | `Issues är avstängt i repot` | Slå på Issues under *Settings → General → Features*. |
