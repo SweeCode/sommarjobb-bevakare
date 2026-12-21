@@ -10,3 +10,8 @@ dist/
 .coverage
 htmlcov/
 .DS_Store
+
+# Det bevakaren sparar ligger på grenen bevakar-data (se README)
+/data/
+/digests/
+/state/

@@ -24,7 +24,39 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install .
+      # Det bevakaren sparar (vilka annonser som skickats, dagens listor) ligger på grenen
+      # bevakar-data, inte på main. Då blir main ren för den som vill kopiera repot.
+      - name: Hämta sparad data
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin bevakar-data >/dev/null; then
+            git fetch --depth=1 origin bevakar-data
+            git worktree add -B bevakar-data state FETCH_HEAD
+          else
+            # Första gången: skapa en tom gren. Låg datan tidigare på main (äldre versioner av
+            # bevakaren) flyttas den med, så att du inte får samma annonser igen.
+            git worktree add --detach state
+            git -C state checkout -q --orphan bevakar-data
+            git -C state rm -rfq --cached .
+            find state -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+            git fetch -q --depth=1 origin "${{ github.event.repository.default_branch }}"
+            if [ "${{ github.event.repository.fork }}" != "true" ]; then
+              git archive FETCH_HEAD -- data digests 2>/dev/null | tar -x -C state || true
+            fi
+            rm -f state/digests/.gitkeep
+          fi
+          mkdir -p state/data state/digests
+          # Datan hör till ett visst repo. Har grenen följt med när någon kopierat repot
+          # (fork med alla grenar, Import repository) börjar kopian om från noll.
+          owner_file=state/data/repo.txt
+          if [ -f "$owner_file" ] && [ "$(cat "$owner_file")" != "$GITHUB_REPOSITORY" ]; then
+            echo "Data på bevakar-data kommer från $(cat "$owner_file"), börjar om från noll."
+            rm -rf state/data/* state/digests/*
+          fi
+          echo "$GITHUB_REPOSITORY" > "$owner_file"
       - name: Sök och skicka
+        working-directory: state
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
@@ -37,17 +69,18 @@ jobs:
           IMAP_PASSWORD: ${{ secrets.IMAP_PASSWORD }}
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
         # Manuell körning (Run workflow) söker alltid, schemalagd bara när det är dags.
-        run: sommarjobb-bevakare ${{ github.event_name == 'schedule' && '--schema' || '' }}
+        # Körs i state/ så att data/ och digests/ hamnar på grenen bevakar-data.
+        run: sommarjobb-bevakare -c ../config.yaml ${{ github.event_name == 'schedule' && '--schema' || '' }}
       - name: Spara vad som skickats
         if: always()
+        working-directory: state
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ digests/ || true
-          git diff --cached --quiet || git commit -m "Uppdatera sedda annonser $(date +%F)"
-          # Någon (t.ex. du via webbsidan) kan ha committat under körningen: hämta och försök igen.
+          [ -d data ] || exit 0
+          git add -A data digests
+          git diff --cached --quiet && exit 0
+          git commit -qm "Uppdatera sedda annonser $(date +%F)"
           for i in 1 2 3; do
-            git push && exit 0
-            git pull --rebase origin "$GITHUB_REF_NAME" || exit 1
+            git push origin HEAD:bevakar-data && exit 0
+            git pull --rebase origin bevakar-data || exit 1
           done
           exit 1

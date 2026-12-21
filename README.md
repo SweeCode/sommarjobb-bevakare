@@ -5,7 +5,10 @@ linje, ort, årskurs och vad du vill jobba med. Körs gratis på GitHub Actions,
 
 ## Kom igång (5 minuter)
 
-1. **Forka** det här repot (knappen *Fork* uppe till höger).
+> **Ny här?** [KOM-IGANG.md](KOM-IGANG.md) går igenom allt steg för steg: fork eller privat kopia,
+> secrets, provkörning, uppdateringar och felsökning. Nedan är kortversionen.
+
+1. **Forka** det här repot (knappen *Fork* uppe till höger). Du börjar från noll, ingen annans data följer med.
 2. Gå till **webbsidan** (`https://<ditt-användarnamn>.github.io/<repo>/`, se *Webbsidan* nedan),
    fyll i formuläret och klistra in resultatet i `config.yaml`. Eller öppna `config.yaml` direkt och fyll i:
    - `profil`: linje, universitet, årskurs
@@ -27,7 +30,12 @@ Första körningen markerar allt den hittar som sett och visar de bästa träffa
 
 - **Issues-fliken** i ditt repo: varje sökning med nya träffar blir en issue med etiketten `sommarjobb`.
   Filtrera på `label:sommarjobb` för att se alla. Stäng gärna en issue när du gått igenom den.
-- **Mappen `digests/`**: en fil per dag (`ÅÅÅÅ-MM-DD.md`) med samma lista, sparad för alltid.
+- **Mappen `digests/` på grenen `bevakar-data`**: en fil per dag (`ÅÅÅÅ-MM-DD.md`) med samma lista,
+  sparad för alltid. Välj grenen `bevakar-data` i grenväljaren på repots startsida.
+
+Allt bevakaren sparar (`data/seen.json` med annonser du redan fått, `digests/`) ligger på grenen
+`bevakar-data`, som skapas automatiskt. `main` innehåller bara koden och din `config.yaml`, så den som
+kopierar repot får aldrig med någon annans data.
 - Mejl eller Discord/Slack om du slagit på det.
 
 Varje utskick visar högst `max_per_utskick` annonser (standard 40), bäst först. Resten kommer nästa gång.
@@ -139,11 +147,14 @@ Att skrapa Google direkt bryter mot deras villkor och blockeras, så bevakaren g
 2. Lägg den som secret `SERPAPI_KEY` och sätt `kallor.google_jobs.pa: true`.
 
 Bevakaren gör högst `sokningar_per_dag` sökningar per dag (standard 1), oavsett hur ofta den körs,
-och räknar dem i `data/serpapi_usage.json`.
+och räknar dem i `data/serpapi_usage.json` på grenen `bevakar-data`.
 När `max_sokningar_per_manad` (standard 90) är nådd hoppar den över Google resten av månaden, så du
 håller dig alltid inom gratisnivån.
 
 ## Fler sätt att få listan
+
+Secrets följer aldrig med när repot forkas eller kopieras. Alla skaffar sin egen gratis SerpApi-nyckel
+och sitt eget Gmail-app-lösenord, se [KOM-IGANG.md](KOM-IGANG.md#5-lägg-till-secrets-valfritt).
 
 ### Mejl
 Sätt `utskick.epost: true` och lägg till dessa under *Settings → Secrets and variables → Actions*:
@@ -200,12 +211,12 @@ Se [CONTRIBUTING.md](CONTRIBUTING.md) för hur du lägger till en källa eller e
 ## Bra att veta
 
 - GitHub stänger av schemalagda körningar i repon utan aktivitet på 60 dagar. Bevakaren committar
-  `data/seen.json` varje dag, vilket brukar räcka, men får du ett mejl om det så klicka bara *Enable*.
+  till grenen `bevakar-data` efter varje sökning, vilket brukar räcka, men får du ett mejl om det så klicka bara *Enable*.
 - Ordlistorna för linjer och kategorier finns i [`src/bevakare/taxonomy.py`](src/bevakare/taxonomy.py).
   Saknas din linje? Lägg till den och skicka en pull request!
 - Bevakaren hämtar bara offentliga annonser via öppna API:er och flöden, så ofta du har valt
   (standard en gång per dag).
-- **Ett publikt repo syns för alla**, även `config.yaml` (din linje och årskurs), issues och `digests/`.
+- **Ett publikt repo syns för alla**, även `config.yaml` (din linje och årskurs), issues och `digests/` på grenen `bevakar-data`.
   Vill du hålla det för dig själv: skapa ett nytt **privat** repo och importera det här
   (*New repository → Import a repository*). Privata repon har 2000 gratisminuter i månaden, vilket
   räcker även om du söker varje timme. Webbsidan kan du fortsätta använda från det publika repot.
