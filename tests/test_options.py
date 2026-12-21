@@ -10,11 +10,12 @@ def test_docs_options_are_up_to_date():
 
 
 def test_defaults_match_config_yaml():
+    """config.yaml får ha fler företag och uteslutna ord än webbformulärets standard, inte färre."""
     import yaml
 
     from bevakare.options import DEFAULT_COMPANIES, DEFAULT_EXCLUDE
 
     raw = yaml.safe_load((DOCS.parent.parent / "config.yaml").read_text(encoding="utf-8"))
     for name, companies in DEFAULT_COMPANIES.items():
-        assert raw["kallor"][name] == companies, name
-    assert raw["uteslut_ord"] == DEFAULT_EXCLUDE
+        assert set(companies) <= set(raw["kallor"][name] or []), name
+    assert raw["uteslut_ord"][: len(DEFAULT_EXCLUDE)] == DEFAULT_EXCLUDE

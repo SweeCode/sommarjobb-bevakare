@@ -50,8 +50,8 @@ källor ──► filtrering ──► rangordning ──► bara nya ──► 
 
 | Källa | Vad | Setup |
 |---|---|---|
-| Arbetsförmedlingen (JobTech) | Alla annonser i Platsbanken | Inget |
-| Greenhouse, Lever, SmartRecruiters, Teamtailor, Recruitee, Workday | Företagens egna karriärsidor | Lägg till företagsnamn i `config.yaml` |
+| Arbetsförmedlingen (JobTech) | Alla annonser i Platsbanken, sökt per län utifrån dina orter | Inget |
+| Greenhouse, Lever, SmartRecruiters, Teamtailor, Recruitee, Workday, Ashby, Workable, Eightfold | Företagens egna karriärsidor | Lägg till företagsnamn i `config.yaml` |
 | LinkedIn (via dina jobbaviseringar) | Jobben LinkedIn mejlar dig | Din Gmail + app-lösenord, se nedan |
 | Google Jobs (via SerpApi) | Googles jobbsök | Gratis API-nyckel, se nedan |
 
@@ -70,6 +70,20 @@ intresserad av. Namnet står i adressen till deras jobbsida:
 | `foretag.teamtailor.com` eller `karriar.foretag.se` (Teamtailor) | `teamtailor: [foretag]` / `teamtailor: [karriar.foretag.se]` |
 | `foretag.recruitee.com` | `recruitee: [foretag]` |
 | `foretag.wd3.myworkdayjobs.com/Careers` | `workday: ["https://foretag.wd3.myworkdayjobs.com/Careers"]` (experimentell) |
+| `jobs.ashbyhq.com/foretag` | `ashby: [foretag]` |
+| `apply.workable.com/foretag` | `workable: [foretag]` |
+| `jobs.foretag.com/careers/job/…` (Eightfold, t.ex. Ericsson) | `eightfold: [jobs.foretag.com]` (experimentell) |
+
+Vet du inte vilket system ett företag använder? Kör
+
+```
+sommarjobb-bevakare --hitta-foretag "Epidemic Sound" Klarna Netlight
+```
+
+så provas namnen mot alla system som går att gissa, och du får raden att klistra in i config.
+
+**Varför kom inte annonsen med?** `sommarjobb-bevakare --dry-run --forklara` visar hur många annonser
+varje källa gav, varför resten sållades bort och vilka studentroller som nästan kom med.
 
 **Filtrering.** En annons visas om den
 1. är en studentroll. Ord som *sommarjobb*, *summer internship* eller *sommarvikariat* (beroende på `jobbtyper`)

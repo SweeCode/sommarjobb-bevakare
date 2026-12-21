@@ -53,12 +53,15 @@ UNIVERSITIES = ["KTH", "LTU", "Chalmers", "LTH", "LiU", "UU", "SU", "HHS", "UmU"
 
 # Standardvärden som formuläret skriver in. Samma som i config.yaml (kontrolleras av ett test).
 DEFAULT_COMPANIES: dict[str, list[str]] = {
-    "greenhouse": ["truecaller", "mentimeter", "yubico", "wolt", "databricks", "adyen"],
-    "lever": [],
-    "smartrecruiters": ["AFRY", "Vattenfall", "NCC", "Sobi"],
-    "teamtailor": ["paretosecurities", "career.teamtailor.com"],
+    "greenhouse": ["truecaller", "mentimeter", "yubico", "wolt", "databricks", "adyen", "nasdaq", "betsson"],
+    "lever": ["netlight"],
+    "smartrecruiters": ["AFRY", "Vattenfall", "NCC", "Sobi", "RolandBerger"],
+    "teamtailor": ["paretosecurities", "career.teamtailor.com", "precisdigital"],
     "recruitee": [],
     "workday": [],
+    "ashby": [],
+    "workable": [],
+    "eightfold": ["jobs.ericsson.com"],
 }
 
 DEFAULT_EXCLUDE = [

@@ -19,6 +19,7 @@ class Job:
     score: float = 0.0
     reasons: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    rejected: str = ""  # varför annonsen sållades bort (för --forklara)
 
     @property
     def key(self) -> str:
