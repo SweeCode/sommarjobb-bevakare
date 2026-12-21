@@ -117,7 +117,7 @@ def fetch(opts: dict, default_place: str, state_dir: str = "data") -> list[Job]:
                     "q": q,
                     "location": location,
                     "hl": opts.get("sprak", "sv"),
-                    "gl": "se",
+                    # Inget "gl": SerpApis Google Jobs godtar inte "se". Platsen räcker.
                     "api_key": key,
                 },
                 timeout=60,
