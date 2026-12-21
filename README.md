@@ -5,7 +5,11 @@ linje, ort, årskurs och vad du vill jobba med. Körs gratis på GitHub Actions,
 
 ## Kom igång (5 minuter)
 
-1. **Forka** det här repot (knappen *Fork* uppe till höger).
+> **Ny här?** [KOM-IGANG.md](KOM-IGANG.md) går igenom allt steg för steg: fork eller privat kopia,
+> secrets, provkörning, uppdateringar och felsökning. Nedan är kortversionen.
+
+1. **Forka** det här repot (knappen *Fork* uppe till höger) och töm den tidigare ägarens data:
+   ersätt innehållet i `data/seen.json` med `{}` och ta bort övriga filer i `data/` och `digests/*.md`.
 2. Gå till **webbsidan** (`https://<ditt-användarnamn>.github.io/<repo>/`, se *Webbsidan* nedan),
    fyll i formuläret och klistra in resultatet i `config.yaml`. Eller öppna `config.yaml` direkt och fyll i:
    - `profil`: linje, universitet, årskurs
