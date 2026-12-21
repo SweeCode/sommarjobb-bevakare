@@ -77,6 +77,11 @@ class Budget:
         self.used_today += 1
         return True
 
+    def refund(self) -> None:
+        """Ge tillbaka en sökning som misslyckades (SerpApi debiterar inte felaktiga anrop)."""
+        self.used = max(0, self.used - 1)
+        self.used_today = max(0, self.used_today - 1)
+
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         data = {"manad": self.month, "anvant": self.used, "dag": self.day, "idag": self.used_today}
@@ -123,6 +128,7 @@ def fetch(opts: dict, default_place: str, state_dir: str = "data") -> list[Job]:
                 timeout=60,
             )
             if not r.ok:
+                budget.refund()
                 # Inte raise_for_status(): dess felmeddelande innehåller adressen med api_key.
                 raise RuntimeError(f"SerpApi svarade {r.status_code} {r.reason}: {_error_text(r)}")
             for j in parse(r.json()):

@@ -160,3 +160,12 @@ def test_explain_lists_near_misses():
         evaluate(j, cfg(), TODAY)
     out = explain([a, b], [b] if not b.rejected else [])
     assert "fel ort" in out and "Studentroller som nästan kom med" in out
+
+
+def test_serpapi_budget_refund(tmp_path):
+    from bevakare.sources.google_jobs import Budget
+
+    b = Budget(tmp_path / "u.json", limit=90, per_day=1, today=TODAY)
+    assert b.take() and not b.take()
+    b.refund()
+    assert b.take()
