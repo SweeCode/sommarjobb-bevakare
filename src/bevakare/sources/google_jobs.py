@@ -16,12 +16,32 @@ import os
 from datetime import date
 from pathlib import Path
 
+import requests
+
 from ..models import Job
 from .http import session
 
 log = logging.getLogger(__name__)
 
 URL = "https://serpapi.com/search.json"
+
+# SerpApi godtar bara platser i sin egen lista (https://serpapi.com/locations-api),
+# t.ex. "Stockholm, Stockholm County, Sweden" men inte "Stockholm, Sweden".
+SERPAPI_LOCATIONS = {
+    "stockholm": "Stockholm, Stockholm County, Sweden",
+    "göteborg": "Gothenburg, Vastra Gotaland County, Sweden",
+    "malmö": "Malmo, Skane County, Sweden",
+    "uppsala": "Uppsala, Uppsala County, Sweden",
+    "linköping": "Linkoping, Ostergotland County, Sweden",
+}
+
+
+def _error_text(r: requests.Response) -> str:
+    """SerpApis eget felmeddelande (innehåller inte nyckeln)."""
+    try:
+        return str(r.json().get("error", ""))[:200]
+    except ValueError:
+        return ""
 
 
 class Budget:
@@ -74,7 +94,7 @@ def fetch(opts: dict, default_place: str, state_dir: str = "data") -> list[Job]:
         int(opts.get("max_sokningar_per_manad", 90)),
         per_day=per_day,
     )
-    location = opts.get("plats") or f"{default_place}, Sweden"
+    location = opts.get("plats") or SERPAPI_LOCATIONS.get(default_place.lower(), f"{default_place}, Sweden")
 
     # Rotera mellan sökfraserna dag för dag så att alla används inom gratisnivån.
     start = date.today().toordinal() * per_day
@@ -104,7 +124,7 @@ def fetch(opts: dict, default_place: str, state_dir: str = "data") -> list[Job]:
             )
             if not r.ok:
                 # Inte raise_for_status(): dess felmeddelande innehåller adressen med api_key.
-                raise RuntimeError(f"SerpApi svarade {r.status_code} {r.reason}")
+                raise RuntimeError(f"SerpApi svarade {r.status_code} {r.reason}: {_error_text(r)}")
             for j in parse(r.json()):
                 jobs.setdefault(j.key, j)
     finally:
