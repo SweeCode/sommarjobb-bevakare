@@ -24,8 +24,8 @@ class SeenStore:
     def add(self, key: str, when: date) -> None:
         self.data.setdefault(key, when.isoformat())
 
-    def save(self, keep_days: int = 400) -> None:
-        cutoff = (date.today() - timedelta(days=keep_days)).isoformat()
+    def save(self, keep_days: int = 400, today: date | None = None) -> None:
+        cutoff = ((today or date.today()) - timedelta(days=keep_days)).isoformat()
         self.data = {k: v for k, v in self.data.items() if v >= cutoff}
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(
