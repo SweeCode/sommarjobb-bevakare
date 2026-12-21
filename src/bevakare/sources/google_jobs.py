@@ -2,8 +2,8 @@
 
 Google har inget öppet API för jobbsöket och att skrapa Google direkt bryter mot deras
 villkor och blockeras snabbt. SerpApi har en gratisnivå (i skrivande stund 100–250
-sökningar i månaden). Bevakaren räknar sina egna sökningar och slutar söka när
-`max_sokningar_per_manad` är nådd, så det kostar aldrig något.
+sökningar i månaden). Bevakaren räknar sina egna sökningar, gör högst `sokningar_per_dag` per dag
+och slutar söka när `max_sokningar_per_manad` är nådd, så det kostar aldrig något.
 
 Setup: skapa ett gratiskonto på serpapi.com och lägg nyckeln som secret SERPAPI_KEY.
 """
@@ -11,6 +11,7 @@ Setup: skapa ett gratiskonto på serpapi.com och lägg nyckeln som secret SERPAP
 from __future__ import annotations
 
 import json
+import logging
 import os
 from datetime import date
 from pathlib import Path
@@ -18,25 +19,48 @@ from pathlib import Path
 from ..models import Job
 from .http import session
 
+log = logging.getLogger(__name__)
+
 URL = "https://serpapi.com/search.json"
 
 
 class Budget:
-    def __init__(self, path: Path, limit: int):
-        self.path, self.limit = path, limit
-        self.month = date.today().strftime("%Y-%m")
-        data = json.loads(path.read_text()) if path.exists() else {}
-        self.used = data.get(self.month, 0)
+    """Räknar SerpApi-sökningar per månad och per dag.
+
+    Taket per dag gäller oavsett hur ofta bevakaren körs, så `varje_timme` tömmer inte
+    månadens gratissökningar på några dagar.
+    """
+
+    def __init__(self, path: Path, limit: int, per_day: int | None = None, today: date | None = None):
+        today = today or date.today()
+        self.path, self.limit, self.per_day = path, limit, per_day
+        self.month, self.day = today.strftime("%Y-%m"), today.isoformat()
+        data = json.loads(path.read_text() or "{}") if path.exists() else {}
+        if "manad" in data:
+            self.used = int(data.get("anvant", 0)) if data.get("manad") == self.month else 0
+            self.used_today = int(data.get("idag", 0)) if data.get("dag") == self.day else 0
+        else:  # äldre format: {"ÅÅÅÅ-MM": antal}
+            self.used, self.used_today = int(data.get(self.month, 0)), 0
+
+    @property
+    def month_left(self) -> bool:
+        return self.used < self.limit
+
+    @property
+    def day_left(self) -> bool:
+        return self.per_day is None or self.used_today < self.per_day
 
     def take(self) -> bool:
-        if self.used >= self.limit:
+        if not (self.month_left and self.day_left):
             return False
         self.used += 1
+        self.used_today += 1
         return True
 
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps({self.month: self.used}) + "\n")
+        data = {"manad": self.month, "anvant": self.used, "dag": self.day, "idag": self.used_today}
+        self.path.write_text(json.dumps(data) + "\n")
 
 
 def fetch(opts: dict, default_place: str, state_dir: str = "data") -> list[Job]:
@@ -44,20 +68,27 @@ def fetch(opts: dict, default_place: str, state_dir: str = "data") -> list[Job]:
     if not key:
         raise RuntimeError("sätt SERPAPI_KEY som secret (gratis på serpapi.com)")
     queries = opts.get("sokningar") or ["summer internship 2027", "sommarjobb student"]
-    per_run = int(opts.get("sokningar_per_dag", 1))
-    budget = Budget(Path(state_dir) / "serpapi_usage.json", int(opts.get("max_sokningar_per_manad", 90)))
+    per_day = int(opts.get("sokningar_per_dag", 1))
+    budget = Budget(
+        Path(state_dir) / "serpapi_usage.json",
+        int(opts.get("max_sokningar_per_manad", 90)),
+        per_day=per_day,
+    )
     location = opts.get("plats") or f"{default_place}, Sweden"
 
     # Rotera mellan sökfraserna dag för dag så att alla används inom gratisnivån.
-    start = date.today().toordinal() * per_run
-    todays = [queries[(start + i) % len(queries)] for i in range(min(per_run, len(queries)))]
+    start = date.today().toordinal() * per_day
+    todays = [queries[(start + i) % len(queries)] for i in range(min(per_day, len(queries)))]
 
     s = session()
     jobs: dict[str, Job] = {}
     try:
         for q in todays:
             if not budget.take():
-                print("google_jobs: månadens gratissökningar är slut, hoppar över")
+                if budget.month_left:
+                    log.info("google_jobs: dagens sökningar är redan gjorda, hoppar över")
+                else:
+                    log.info("google_jobs: månadens gratissökningar är slut, hoppar över")
                 break
             r = s.get(
                 URL,
@@ -71,7 +102,9 @@ def fetch(opts: dict, default_place: str, state_dir: str = "data") -> list[Job]:
                 },
                 timeout=60,
             )
-            r.raise_for_status()
+            if not r.ok:
+                # Inte raise_for_status(): dess felmeddelande innehåller adressen med api_key.
+                raise RuntimeError(f"SerpApi svarade {r.status_code} {r.reason}")
             for j in parse(r.json()):
                 jobs.setdefault(j.key, j)
     finally:

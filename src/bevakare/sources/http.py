@@ -6,8 +6,7 @@ from datetime import date, datetime, timezone
 
 import requests
 
-USER_AGENT = "sommarjobb-bevakare/0.1 (+https://github.com)"
-TIMEOUT = 30
+USER_AGENT = "sommarjobb-bevakare/0.2 (+https://github.com/SweeCode/sommarjobb-bevakare)"
 
 
 def session() -> requests.Session:

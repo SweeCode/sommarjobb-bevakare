@@ -14,12 +14,23 @@ linje, ort, årskurs och vad du vill jobba med. Körs gratis på GitHub Actions,
    - `kategorier`: `ingenjör`, `tech`, `finans`, `konsult`, `ekonomi`, `industri`, `energi`, `life science`, `offentlig sektor`
    - `bred_sokning: true` om du vill se **alla** studentjobb på dina orter oavsett inriktning
 3. Gå till fliken **Actions** och klicka *I understand my workflows, go ahead and enable them*.
-4. Klicka på *Bevaka sommarjobb* → *Run workflow* för att testa direkt.
+4. Slå på **Issues** under *Settings → General → Features* (de är avstängda i forkar från början,
+   och det är där listan hamnar).
+5. Klicka på *Bevaka sommarjobb* → *Run workflow* för att testa direkt.
 
 Varje morgon kl. 06 (eller så ofta du valt, se nedan) skapas en **issue** i ditt repo med dagens nya annonser. GitHub mejlar dig
 automatiskt om nya issues i dina egna repon (kolla att *Watch* står på *All Activity* eller *Participating*).
 
 Första körningen markerar allt den hittar som sett och visar de bästa träffarna. Därefter får du bara nya annonser.
+
+## Var hittar jag jobben?
+
+- **Issues-fliken** i ditt repo: varje sökning med nya träffar blir en issue med etiketten `sommarjobb`.
+  Filtrera på `label:sommarjobb` för att se alla. Stäng gärna en issue när du gått igenom den.
+- **Mappen `digests/`**: en fil per dag (`ÅÅÅÅ-MM-DD.md`) med samma lista, sparad för alltid.
+- Mejl eller Discord/Slack om du slagit på det.
+
+Varje utskick visar högst `max_per_utskick` annonser (standard 40), bäst först. Resten kommer nästa gång.
 
 ## Hur det fungerar
 
@@ -113,7 +124,8 @@ Att skrapa Google direkt bryter mot deras villkor och blockeras, så bevakaren g
 1. Skapa ett gratiskonto på serpapi.com och kopiera din API-nyckel.
 2. Lägg den som secret `SERPAPI_KEY` och sätt `kallor.google_jobs.pa: true`.
 
-Bevakaren gör `sokningar_per_dag` sökningar (standard 1) och räknar dem i `data/serpapi_usage.json`.
+Bevakaren gör högst `sokningar_per_dag` sökningar per dag (standard 1), oavsett hur ofta den körs,
+och räknar dem i `data/serpapi_usage.json`.
 När `max_sokningar_per_manad` (standard 90) är nådd hoppar den över Google resten av månaden, så du
 håller dig alltid inom gratisnivån.
 
@@ -175,9 +187,17 @@ Se [CONTRIBUTING.md](CONTRIBUTING.md) för hur du lägger till en källa eller e
 
 - GitHub stänger av schemalagda körningar i repon utan aktivitet på 60 dagar. Bevakaren committar
   `data/seen.json` varje dag, vilket brukar räcka, men får du ett mejl om det så klicka bara *Enable*.
-- Ordlistorna för linjer och kategorier finns i [`bevakare/taxonomy.py`](bevakare/taxonomy.py).
+- Ordlistorna för linjer och kategorier finns i [`src/bevakare/taxonomy.py`](src/bevakare/taxonomy.py).
   Saknas din linje? Lägg till den och skicka en pull request!
-- Bevakaren hämtar bara offentliga annonser via öppna API:er och flöden, en gång per dag.
+- Bevakaren hämtar bara offentliga annonser via öppna API:er och flöden, så ofta du har valt
+  (standard en gång per dag).
+- **Ett publikt repo syns för alla**, även `config.yaml` (din linje och årskurs), issues och `digests/`.
+  Vill du hålla det för dig själv: skapa ett nytt **privat** repo och importera det här
+  (*New repository → Import a repository*). Privata repon har 2000 gratisminuter i månaden, vilket
+  räcker även om du söker varje timme. Webbsidan kan du fortsätta använda från det publika repot.
+- Felmeddelanden rensas från API-nycklar och lösenord innan de hamnar i issues eller `digests/`.
+- Om ett utskick (t.ex. mejl) misslyckas sparas ändå att körningen gjorts, så samma lista skickas
+  inte om varje timme. Körningen markeras som misslyckad i Actions så att du ser det.
 
 ## Licens
 

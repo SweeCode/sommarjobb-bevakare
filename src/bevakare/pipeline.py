@@ -10,7 +10,8 @@ from pathlib import Path
 from .config import Config, load_config
 from .matcher import dedupe, evaluate, rank
 from .models import Job
-from .notify import render_markdown, send_all
+from .notify import md_escape, render_markdown, send_all
+from .redact import redact
 from .schedule import is_due, load_last, save_last
 from .sources.registry import source_tasks
 from .state import SeenStore
@@ -31,8 +32,9 @@ def collect(cfg: Config) -> Collected:
         try:
             jobs = fetch()
         except Exception as e:
-            log.warning("%s: %s", name, e)
-            result.errors.append(f"{name}: {e}")
+            msg = redact(f"{name}: {e}")
+            log.warning("%s", msg)
+            result.errors.append(msg)
             continue
         log.info("%s: %d annonser", name, len(jobs))
         result.jobs.extend(jobs)
@@ -78,23 +80,30 @@ def run(opts: RunOptions) -> int:
     if collected.errors:
         md += (
             "\n<details><summary>Källor som inte gick att läsa</summary>\n\n"
-            + "\n".join(f"- {e}" for e in collected.errors)
+            + "\n".join(f"- {md_escape(e)}" for e in collected.errors)
             + "\n</details>\n"
         )
-
-    if opts.digest_dir:
-        opts.digest_dir.mkdir(parents=True, exist_ok=True)
-        (opts.digest_dir / f"{today.isoformat()}.md").write_text(md, encoding="utf-8")
 
     if opts.dry_run:
         print(md)
         return 0
 
-    send_all(shown, cfg, today, md)
-    # Första körningen: markera allt som sett så att man inte får en jättelista dag två.
-    # Annars: markera bara det som visats, resten kommer nästa gång.
-    for j in new if first_run else shown:
-        seen.add(j.key, today)
-    seen.save()
+    if opts.digest_dir:
+        opts.digest_dir.mkdir(parents=True, exist_ok=True)
+        (opts.digest_dir / f"{today.isoformat()}.md").write_text(md, encoding="utf-8")
+
+    result = send_all(shown, cfg, today, md)
+    # Spara alltid när körningen gjordes, även om ett utskick misslyckades. Annars ser nästa
+    # timmes körning ut som att det aldrig har körts och skickar samma lista igen.
     save_last(last_path, now)
+    if result.delivered:
+        # Första körningen: markera allt som sett så att man inte får en jättelista dag två.
+        # Annars: markera bara det som visats, resten kommer nästa gång.
+        for j in new if first_run else shown:
+            seen.add(j.key, today)
+        seen.save(today=today)
+    else:
+        log.error("Inget utskick lyckades. Annonserna skickas igen vid nästa schemalagda körning.")
+    if result.failed:
+        return 1
     return 1 if collected.errors and not collected.jobs else 0
