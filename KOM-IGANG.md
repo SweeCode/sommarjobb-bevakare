@@ -107,6 +107,12 @@ och skapar en issue. Secrets behövs bara för de extra funktionerna nedan.
 Lägg till dem under **Settings → Secrets and variables → Actions → New repository secret**.
 Secrets är krypterade och syns aldrig, inte ens för dig efteråt.
 
+> **Skaffa egna nycklar.** Secrets följer aldrig med när ett repo forkas eller kopieras, så du kan
+> inte använda någon annans SerpApi-nyckel eller lösenord, och ingen kan använda dina. Varje användare
+> skaffar sin egen gratis SerpApi-nyckel och sitt eget Gmail-app-lösenord. Det ger också bäst
+> resultat: du får hela gratisnivån för dina egna sökningar, och LinkedIn-källan läser just
+> *dina* jobbaviseringar, som du kan anpassa efter vad du letar efter.
+
 | Funktion | Slå på i config.yaml | Secrets |
 |---|---|---|
 | Listan som eget mejl | `utskick.epost: true` | `SMTP_USER` (din Gmail), `SMTP_PASSWORD` (app-lösenord), `MAIL_TO` (mottagare) |
@@ -114,15 +120,24 @@ Secrets är krypterade och syns aldrig, inte ens för dig efteråt.
 | LinkedIn via dina jobbaviseringar | `kallor.linkedin.mejl.pa: true` | `IMAP_USER` (din Gmail), `IMAP_PASSWORD` (app-lösenord) |
 | Google Jobs | `kallor.google_jobs.pa: true` | `SERPAPI_KEY` |
 
-**Gmail app-lösenord:** slå på tvåstegsverifiering på ditt Google-konto och skapa sedan ett
-app-lösenord på <https://myaccount.google.com/apppasswords>. Använd det, aldrig ditt vanliga lösenord.
-Samma app-lösenord kan användas för både `SMTP_PASSWORD` och `IMAP_PASSWORD`.
+**Gmail-app-lösenord, ditt eget:**
+1. Slå på tvåstegsverifiering på <https://myaccount.google.com/security>.
+2. Öppna <https://myaccount.google.com/apppasswords>, skriv ett namn (t.ex. *sommarjobb*) och klicka *Skapa*.
+3. Kopiera lösenordet på 16 tecken och lägg det som secret `IMAP_PASSWORD` och/eller `SMTP_PASSWORD`.
+   Din Gmail-adress blir `IMAP_USER` och/eller `SMTP_USER`.
+
+Använd aldrig ditt vanliga lösenord. Ett app-lösenord kan du ta bort när som helst på samma sida.
 
 **LinkedIn-aviseringar:** sök på LinkedIn (t.ex. *summer internship*, Stockholm), slå på
 *Jobbavisering*, välj *Dagligen* och *E-post*. Bevakaren läser bara mejl från
 `jobalerts-noreply@linkedin.com` och ändrar inget i din inkorg.
 
-**SerpApi (Google Jobs):** skapa ett gratiskonto på <https://serpapi.com>, kopiera API-nyckeln.
+**SerpApi (Google Jobs), din egen gratisnyckel:**
+1. Registrera dig på <https://serpapi.com/users/sign_up> och välj gratisplanen. Inget betalkort behövs.
+2. Bekräfta din e-post.
+3. Öppna <https://serpapi.com/manage-api-key> och kopiera *Your Private API Key*.
+4. Lägg den som secret `SERPAPI_KEY` i ditt repo och sätt `kallor.google_jobs.pa: true` i `config.yaml`.
+
 Bevakaren gör högst `sokningar_per_dag` sökningar per dag och stannar vid `max_sokningar_per_manad`,
 så det blir aldrig en kostnad. Läs gärna SerpApis villkor för gratisnivån.
 

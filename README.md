@@ -139,6 +139,9 @@ håller dig alltid inom gratisnivån.
 
 ## Fler sätt att få listan
 
+Secrets följer aldrig med när repot forkas eller kopieras. Alla skaffar sin egen gratis SerpApi-nyckel
+och sitt eget Gmail-app-lösenord, se [KOM-IGANG.md](KOM-IGANG.md#5-lägg-till-secrets-valfritt).
+
 ### Mejl
 Sätt `utskick.epost: true` och lägg till dessa under *Settings → Secrets and variables → Actions*:
 
