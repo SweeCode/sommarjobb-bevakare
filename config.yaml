@@ -39,7 +39,11 @@ uteslut_ord: [undersköterska, sjuksköterska, vårdbiträde, lokalvård*, städ
               personlig assistent, lager*, kassa*, butik*, säljare, telefonförsäljning,
               chaufför*, budbil*, väktare, skyddsvakt*, vaktmästare, servitör*, kock, diskare,
               truckförare, militär*, lärare, förskollärare, fritidsledare,
-              dishwasher, kitchen*, cleaner, waiter, waitress, bartender, cashier]
+              dishwasher, kitchen*, cleaner, waiter, waitress, bartender, cashier,
+              # vård och omsorg (dyker annars upp eftersom regionerna annonserar många sommarjobb)
+              tandläkar*, tandskötersk*, tandhygienist*, biomedicinsk*, läkarstud*, underläkare,
+              sjukskötersk*, omvårdnad*, fysioterapeut*, arbetsterapeut*, ambulans*, barnmorsk*,
+              hemtjänst*, äldreomsorg*, lss, kollo*, elevassistent*, köksbiträde*, djursjukhus*]
 
 # Företag som alltid hamnar högre upp i listan.
 favoritforetag: []
@@ -63,16 +67,24 @@ kallor:
   # Arbetsförmedlingens annonsdatabas (alla annonser i Platsbanken). Ingen nyckel behövs.
   jobtech:
     dagar_bakat: 120        # hur gamla annonser som söks (många sommarjobb läggs ut i okt-dec)
-    extra_fragor: [sommarjobb ingenjör, sommarjobb ekonomi, summer internship 2027]
+    extra_fragor: [sommarjobb ingenjör, sommarjobb ekonomi, summer internship 2027, sommarjobb teknik,
+                   sommarjobb it, sommarjobb finans, summer job engineering, student 2027]
+    # regioner: ["01", "03"]  # länskoder; räknas annars ut från orter och län ovan
 
   # Företag som publicerar jobb via egna rekryteringssystem. Namnet är det som står
   # i adressen till deras karriärsida. Se README för hur man hittar det.
-  greenhouse: [truecaller, mentimeter, yubico, wolt, databricks, adyen]
-  lever: []
-  smartrecruiters: [AFRY, Vattenfall, NCC, Sobi]
-  teamtailor: [paretosecurities, career.teamtailor.com]
+  greenhouse: [truecaller, mentimeter, yubico, wolt, databricks, adyen, nasdaq, betsson, stripe]
+  lever: [netlight]
+  smartrecruiters: [AFRY, Vattenfall, NCC, Sobi, RolandBerger, Evolution]
+  teamtailor: [paretosecurities, career.teamtailor.com, precisdigital, simulair, jobs.swedbank.com]
   recruitee: []
   workday: []
+  ashby: []
+  workable: []
+  # Eightfold-karriärsidor (värden i adressen). Ericssons sommarjobb ligger här.
+  eightfold: [jobs.ericsson.com]
+  # Tips: kör `sommarjobb-bevakare --hitta-foretag "Företag AB"` för att se om ett företag
+  # finns i något av systemen ovan och vad du ska skriva här.
 
   # LinkedIn via dina egna jobbaviseringar (gratis, följer LinkedIns villkor).
   # 1) Skapa jobbaviseringar på LinkedIn, t.ex. "summer internship" i Stockholm, dagligen, till din Gmail.

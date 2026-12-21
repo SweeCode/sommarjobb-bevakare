@@ -202,21 +202,32 @@
       "yubico",
       "wolt",
       "databricks",
-      "adyen"
+      "adyen",
+      "nasdaq",
+      "betsson"
     ],
-    "lever": [],
+    "lever": [
+      "netlight"
+    ],
     "smartrecruiters": [
       "AFRY",
       "Vattenfall",
       "NCC",
-      "Sobi"
+      "Sobi",
+      "RolandBerger"
     ],
     "teamtailor": [
       "paretosecurities",
-      "career.teamtailor.com"
+      "career.teamtailor.com",
+      "precisdigital"
     ],
     "recruitee": [],
-    "workday": []
+    "workday": [],
+    "ashby": [],
+    "workable": [],
+    "eightfold": [
+      "jobs.ericsson.com"
+    ]
   },
   "standard_uteslut": [
     "undersköterska",

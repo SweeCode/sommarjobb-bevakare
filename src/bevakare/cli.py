@@ -29,6 +29,17 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="kör bara om det är dags enligt 'uppdatering' i config (används av GitHub Actions)",
     )
+    p.add_argument(
+        "--forklara",
+        action="store_true",
+        help="skriv ut varför annonser sållades bort (bra ihop med --dry-run)",
+    )
+    p.add_argument(
+        "--hitta-foretag",
+        nargs="+",
+        metavar="FÖRETAG",
+        help="ta reda på vilket rekryteringssystem ett företag använder och vad du ska skriva i config",
+    )
     p.add_argument("--alternativ", action="store_true", help="lista linjer, kategorier och jobbtyper")
     p.add_argument("-v", "--verbose", action="store_true", help="mer loggning")
     return p
@@ -53,6 +64,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.alternativ:
         print_options()
         return 0
+    if args.hitta_foretag:
+        from . import discover
+
+        return discover.run(args.hitta_foretag)
     try:
         return run(
             RunOptions(
@@ -62,6 +77,7 @@ def main(argv: list[str] | None = None) -> int:
                 dry_run=args.dry_run,
                 today=args.date,
                 respect_schedule=args.schema,
+                explain=args.forklara,
             )
         )
     except Exception:

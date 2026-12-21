@@ -144,6 +144,9 @@ kallor:
   teamtailor: ${y(c.teamtailor)}
   recruitee: ${y(c.recruitee)}
   workday: ${y(c.workday)}
+  ashby: ${y(c.ashby)}
+  workable: ${y(c.workable)}
+  eightfold: ${y(c.eightfold)}
   linkedin:
     mejl:
       pa: ${f.linkedin}

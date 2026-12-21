@@ -49,6 +49,38 @@ class RunOptions:
     dry_run: bool = False
     today: date | None = None
     respect_schedule: bool = False
+    explain: bool = False
+
+
+NEAR_MISS = {
+    "matchar inte linje/kategorier",
+    "jobbtyp bara i texten och titeln är inte relevant",
+    "senior roll",
+}
+
+
+def explain(jobs: list[Job], matching: list[Job]) -> str:
+    """Sammanfattar varför annonser sållades bort, så att man kan justera config.yaml."""
+    from collections import Counter
+
+    from .sources.ats import STUDENT_TITLE
+
+    lines = ["## Varför annonser sållades bort", ""]
+    per_source = Counter(j.source for j in jobs)
+    ok_source = Counter(j.source for j in matching)
+    lines += [f"- {src}: {n} hämtade, {ok_source.get(src, 0)} matchar" for src, n in per_source.most_common()]
+    lines.append("")
+    reasons = Counter(j.rejected for j in jobs if j.rejected)
+    lines += [f"- {r}: {n}" for r, n in reasons.most_common()]
+    near = [
+        j
+        for j in jobs
+        if j.rejected in NEAR_MISS or (j.rejected == "fel ort" and STUDENT_TITLE.search(j.title.lower()))
+    ]
+    if near:
+        lines += ["", "### Studentroller som nästan kom med", ""]
+        lines += [f"- [{j.rejected}] {j.company}: {j.title} ({j.location}) {j.url}" for j in near[:150]]
+    return "\n".join(lines) + "\n"
 
 
 def run(opts: RunOptions) -> int:
@@ -75,6 +107,9 @@ def run(opts: RunOptions) -> int:
         len(new),
         len(shown),
     )
+
+    if opts.explain:
+        print(explain(collected.jobs, matching))
 
     md = render_markdown(shown, cfg, today, len(new))
     if collected.errors:

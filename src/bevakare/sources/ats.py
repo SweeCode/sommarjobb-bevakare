@@ -7,12 +7,16 @@ I config listar man företagens "slug", dvs. namnet i deras karriärsidas adress
   teamtailor:      <slug>.teamtailor.com eller egen domän, t.ex. "career.foretag.se"
   recruitee:       <slug>.recruitee.com
   workday:         hela adressen till sidan, t.ex. https://foretag.wd3.myworkdayjobs.com/Careers
+  ashby:           jobs.ashbyhq.com/<slug>
+  workable:        apply.workable.com/<slug>
+  eightfold:       karriärsidans värd, t.ex. "jobs.ericsson.com" (Eightfold, används av bl.a. Ericsson)
 """
 
 from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
+from datetime import date
 from email.utils import parsedate_to_datetime
 
 from ..models import Job
@@ -134,7 +138,7 @@ def smartrecruiters(slug: str) -> list[Job]:
 
 
 STUDENT_TITLE = re.compile(
-    r"intern|summer|sommar|trainee|student|thesis|exjobb|examensarbete|praktik|graduate"
+    r"\bintern(?!al)|summer|sommar|trainee|student|thesis|exjobb|examensarbete|praktik|graduate|\b2027\b"
 )
 
 
@@ -181,32 +185,200 @@ def _rfc822(s: str | None) -> str | None:
 _WD = re.compile(r"https://([^.]+)\.(wd\d+)\.myworkdayjobs\.com/(?:[a-z]{2}-[A-Z]{2}/)?([^/?#]+)")
 
 
-WORKDAY_SEARCHES = ("intern", "summer", "sommar", "trainee", "student")
+WORKDAY_SEARCHES = (
+    "intern",
+    "internship",
+    "summer",
+    "sommar",
+    "sommarjobb",
+    "trainee",
+    "student",
+    "graduate",
+    "praktik",
+    "2027",
+)
 
 
-def workday(url: str, search_texts: tuple[str, ...] = WORKDAY_SEARCHES) -> list[Job]:
+def workday(
+    url: str, search_texts: tuple[str, ...] = WORKDAY_SEARCHES, max_per_search: int = 100
+) -> list[Job]:
     m = _WD.match(url)
     if not m:
         raise ValueError(f"Känner inte igen Workday-adressen: {url}")
     tenant, wd, site = m.groups()
-    api = f"https://{tenant}.{wd}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs"
+    base = f"https://{tenant}.{wd}.myworkdayjobs.com"
+    api = f"{base}/wday/cxs/{tenant}/{site}"
     s = session()
     jobs: dict[str, Job] = {}
     for text in search_texts:
-        r = s.post(api, json={"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": text}, timeout=30)
-        r.raise_for_status()
-        for j in r.json().get("jobPostings", []):
-            path = j.get("externalPath", "")
-            job = Job(
-                source="workday",
-                id=f"{tenant}:{path}",
-                title=j.get("title", ""),
-                company=tenant,
-                url=f"https://{tenant}.{wd}.myworkdayjobs.com/{site}{path}",
-                location=j.get("locationsText", ""),
-                description=" ".join(j.get("bulletFields") or []),
+        offset = 0
+        while offset < max_per_search:
+            r = s.post(
+                f"{api}/jobs",
+                json={"appliedFacets": {}, "limit": 20, "offset": offset, "searchText": text},
+                timeout=30,
             )
-            jobs.setdefault(job.key, job)
+            r.raise_for_status()
+            postings = r.json().get("jobPostings", [])
+            for j in postings:
+                path = j.get("externalPath", "")
+                job = Job(
+                    source="workday",
+                    id=f"{tenant}:{path}",
+                    title=j.get("title", ""),
+                    company=tenant,
+                    url=f"{base}/{site}{path}",
+                    location=j.get("locationsText", ""),
+                    description=" ".join(j.get("bulletFields") or []),
+                )
+                jobs.setdefault(job.key, job)
+            if len(postings) < 20:
+                break
+            offset += 20
+    # Listan saknar annonstext och visar ofta bara "3 Locations". Hämta detaljer för
+    # studentroller så att ort och innehåll kan bedömas.
+    for job in jobs.values():
+        if not STUDENT_TITLE.search(job.title.lower()):
+            continue
+        try:
+            path = job.id.split(":", 1)[1]
+            d = s.get(f"{api}{path}", timeout=30)
+            d.raise_for_status()
+            info = d.json().get("jobPostingInfo") or {}
+            locs = [info.get("location") or "", *(info.get("additionalLocations") or [])]
+            job.location = ", ".join(x for x in locs if x) or job.location
+            job.description += " " + strip_html(info.get("jobDescription"))
+            job.company = (d.json().get("hiringOrganization") or {}).get("name") or job.company
+            job.published = parse_date(info.get("startDate")) or job.published
+            job.deadline = parse_date(info.get("endDate")) or job.deadline
+        except Exception:
+            pass
+    return list(jobs.values())
+
+
+def ashby(slug: str) -> list[Job]:
+    r = session().get(f"https://api.ashbyhq.com/posting-api/job-board/{slug}", timeout=30)
+    r.raise_for_status()
+    out = []
+    for j in r.json().get("jobs", []):
+        if j.get("isListed") is False:
+            continue
+        addr = (j.get("address") or {}).get("postalAddress") or {}
+        locs = [j.get("location") or ""]
+        locs += [(x or {}).get("location") or "" for x in j.get("secondaryLocations") or []]
+        locs += [addr.get("addressLocality") or "", addr.get("addressCountry") or ""]
+        out.append(
+            Job(
+                source="ashby",
+                id=f"{slug}:{j.get('id')}",
+                title=j.get("title", ""),
+                company=slug,
+                url=j.get("jobUrl") or f"https://jobs.ashbyhq.com/{slug}/{j.get('id')}",
+                location=", ".join(dict.fromkeys(x for x in locs if x))
+                + (" remote" if j.get("isRemote") else ""),
+                description=" ".join(
+                    filter(
+                        None,
+                        [
+                            j.get("employmentType"),
+                            j.get("department"),
+                            j.get("team"),
+                            j.get("descriptionPlain"),
+                        ],
+                    )
+                ),
+                published=parse_date(j.get("publishedAt")),
+            )
+        )
+    return out
+
+
+def workable(slug: str) -> list[Job]:
+    r = session().get(
+        f"https://apply.workable.com/api/v1/widget/accounts/{slug}", params={"details": "true"}, timeout=30
+    )
+    r.raise_for_status()
+    data = r.json()
+    company = data.get("name") or slug
+    out = []
+    for j in data.get("jobs", []):
+        locs = [
+            ", ".join(x for x in [loc.get("city"), loc.get("country")] if x)
+            for loc in j.get("locations") or []
+        ]
+        locs.append(", ".join(x for x in [j.get("city"), j.get("country")] if x))
+        out.append(
+            Job(
+                source="workable",
+                id=f"{slug}:{j.get('shortcode')}",
+                title=j.get("title", ""),
+                company=company,
+                url=j.get("url") or j.get("shortlink") or "",
+                location="; ".join(dict.fromkeys(x for x in locs if x))
+                + (" remote" if j.get("telecommuting") else ""),
+                description=" ".join(
+                    filter(
+                        None,
+                        [j.get("employment_type"), j.get("department"), strip_html(j.get("description"))],
+                    )
+                ),
+                published=parse_date(j.get("published_on")),
+            )
+        )
+    return out
+
+
+def _epoch_seconds(v: object) -> date | None:
+    return parse_date(v * 1000) if isinstance(v, (int, float)) else parse_date(v)
+
+
+EIGHTFOLD_SEARCHES = ("intern", "summer", "student", "trainee", "graduate")
+
+
+def eightfold(host: str, search_texts: tuple[str, ...] = EIGHTFOLD_SEARCHES) -> list[Job]:
+    """Eightfold-karriärsidor (t.ex. jobs.ericsson.com). Skriv "värd" eller "värd|domän"."""
+    host, _, domain = host.partition("|")
+    domain = domain or re.sub(r"^(jobs|careers|career|karriar)\.", "", host)
+    s = session()
+    jobs: dict[str, Job] = {}
+    for text in search_texts:
+        start = 0
+        while start < 200:
+            params: dict[str, str | int] = {
+                "domain": domain,
+                "start": start,
+                "num": 10,
+                "query": text,
+                "location": "Sweden",
+            }
+            r = s.get(f"https://{host}/api/apply/v2/jobs", params=params, timeout=30)
+            r.raise_for_status()
+            positions = r.json().get("positions") or []
+            for p in positions:
+                locs = p.get("locations") or [p.get("location") or ""]
+                job = Job(
+                    source="eightfold",
+                    id=f"{host}:{p.get('id')}",
+                    title=p.get("name", ""),
+                    company=domain.split(".")[0].capitalize(),
+                    url=p.get("canonicalPositionUrl") or f"https://{host}/careers/job/{p.get('id')}",
+                    location="; ".join(x for x in locs if x),
+                    description=" ".join(
+                        filter(
+                            None,
+                            [
+                                p.get("department"),
+                                p.get("business_unit"),
+                                strip_html(p.get("job_description")),
+                            ],
+                        )
+                    ),
+                    published=_epoch_seconds(p.get("t_create")),
+                )
+                jobs.setdefault(job.key, job)
+            if len(positions) < 10:
+                break
+            start += 10
     return list(jobs.values())
 
 
@@ -239,4 +411,7 @@ FETCHERS = {
     "teamtailor": teamtailor,
     "workday": workday,
     "recruitee": recruitee,
+    "ashby": ashby,
+    "workable": workable,
+    "eightfold": eightfold,
 }
