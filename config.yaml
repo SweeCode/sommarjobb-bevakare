@@ -104,9 +104,13 @@ kallor:
   # Googles jobbsök via SerpApis gratisnivå. Kräver gratiskonto + secret SERPAPI_KEY.
   # Bevakaren räknar sökningarna och stannar vid taket, så det blir aldrig en kostnad.
   google_jobs:
-    pa: false
-    sokningar: [summer internship 2027, sommarjobb student, summer analyst 2027, trainee 2027]
-    sokningar_per_dag: 1
+    pa: true
+    # Roterar mellan fraserna, 3 nya per dag. 3 x 30 dagar = 90 sökningar i månaden, alltså
+    # inom SerpApis gratisnivå (100-250/mån). Bevakaren stannar vid taket, så det blir aldrig en kostnad.
+    sokningar: [summer internship 2027, sommarjobb 2027 ingenjör, summer analyst 2027,
+                internship 2027 engineering, sommarjobb ekonomi 2027, summer intern 2027 finance,
+                sommarpraktik 2027, summer intern 2027 tech, sommarjobb student 2027]
+    sokningar_per_dag: 3
     max_sokningar_per_manad: 90
 
 # ------------------------------------------------------------
