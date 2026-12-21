@@ -76,13 +76,14 @@ kallor:
   greenhouse: [truecaller, mentimeter, yubico, wolt, databricks, adyen, nasdaq, betsson, stripe]
   lever: [netlight]
   smartrecruiters: [AFRY, Vattenfall, NCC, Sobi, RolandBerger, Evolution]
-  teamtailor: [paretosecurities, career.teamtailor.com, precisdigital, simulair, jobs.swedbank.com]
+  teamtailor: [paretosecurities, career.teamtailor.com, precisdigital, jobs.swedbank.com]
   recruitee: []
   workday: []
   ashby: []
   workable: []
-  # Eightfold-karriärsidor (värden i adressen). Ericssons sommarjobb ligger här.
-  eightfold: [jobs.ericsson.com]
+  # Eightfold-karriärsidor (värden i adressen). Ericssons sida (jobs.ericsson.com) svarar 403
+  # från GitHub Actions, så Ericssons annonser kommer i stället via Google Jobs.
+  eightfold: []
   # Tips: kör `sommarjobb-bevakare --hitta-foretag "Företag AB"` för att se om ett företag
   # finns i något av systemen ovan och vad du ska skriva här.
 

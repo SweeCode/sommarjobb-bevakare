@@ -61,7 +61,7 @@ DEFAULT_COMPANIES: dict[str, list[str]] = {
     "workday": [],
     "ashby": [],
     "workable": [],
-    "eightfold": ["jobs.ericsson.com"],
+    "eightfold": [],
 }
 
 DEFAULT_EXCLUDE = [
