@@ -113,9 +113,9 @@ kallor:
     # Första orten under `plats` läggs till automatiskt i varje fras.
     # Blandat med och utan årtal: många annonser skriver inte ut året i rubriken.
     sokningar: [summer internship, sommarjobb ingenjör, summer analyst ÅÅÅÅ, sommarjobb student,
-                internship engineering, sommarjobb ekonomi, summer intern finance ÅÅÅÅ,
+                praktik ingenjör, sommarjobb ekonomi, summer intern finance ÅÅÅÅ,
                 sommarpraktik, summer internship tech ÅÅÅÅ]
-    sokningar_per_dag: 6
+    sokningar_per_dag: 3
     max_sokningar_per_manad: 90
 
 # ------------------------------------------------------------
