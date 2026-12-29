@@ -5,7 +5,7 @@ from datetime import date
 
 from .config import Config
 from .models import Job
-from .season import with_year
+from .season import season_year, with_year
 from .taxonomy import (
     GENERIC_PROGRAM_TERMS,
     GRADUATE_WORDS,
@@ -52,6 +52,39 @@ _DEGREE_REQUIRED = re.compile(
     r"\b(?:ska|måste) (?:du )?ha (?:en |avslutad |avlagd )[^.]{0,60}examen"
     r"|\bmust have (?:a|completed)[^.]{0,40}degree"
 )
+
+
+_GRADUATION = re.compile(
+    r"\b(?:graduat\w+|expected graduation|(?:planerad |beräknad |förväntad )?examen)\b[^.\d]{0,30}"
+    r"(20\d\d)(?:\s*(?:[-–/]|or|to|eller|till)\s*(20\d\d))?"
+)
+# Linjer som är treåriga. Övriga räknas som femåriga (civilingenjör).
+THREE_YEAR = {"ekonomi", "nationalekonomi", "systemvetenskap", "statistik", "datavetenskap"}
+_DEADLINE = re.compile(
+    r"(?:application deadline|apply by|sista ansökningsdag|sista dag att ansöka|ansök senast)"
+    r"\W{0,5}(?:är |den |is )?"
+    r"(?:(20\d\d)-(\d\d)-(\d\d)|(\d{1,2})/(\d{1,2})[-/ ](20\d\d))"
+)
+
+
+def too_early_graduation(text: str, cfg: Config, today: date) -> str:
+    """Orden som säger att man ska ta examen tidigare än vad årskursen medger, annars tomt."""
+    length = 3 if cfg.linje in THREE_YEAR else 5
+    own = season_year(today) + length - cfg.arskurs
+    for m in _GRADUATION.finditer(text):
+        if season_year(today) <= int(m[2] or m[1]) < own:
+            return m[0]
+    return ""
+
+
+def deadline_in_text(text: str) -> date | None:
+    m = _DEADLINE.search(text)
+    if not m:
+        return None
+    try:
+        return date(int(m[1]), int(m[2]), int(m[3])) if m[1] else date(int(m[6]), int(m[5]), int(m[4]))
+    except ValueError:
+        return None
 
 
 def required_year(text: str) -> tuple[int, str] | None:
@@ -144,6 +177,7 @@ def evaluate(job: Job, cfg: Config, today: date) -> bool:
     text = job.text
 
     job.rejected = ""
+    job.deadline = job.deadline or deadline_in_text(text)
     if job.deadline and job.deadline < today:
         return _reject(job, "sista ansökningsdag har passerat")
     if cfg.uteslut_ord and has_any(title, cfg.uteslut_ord):
@@ -233,6 +267,8 @@ def evaluate(job: Job, cfg: Config, today: date) -> bool:
         year = required_year(text)
         if year and year[0] > cfg.arskurs:
             hits.insert(0, year[1])
+        if graduation := too_early_graduation(text, cfg, today):
+            hits.insert(0, graduation)
         if hits:
             warnings.append(f'kan kräva att du kommit längre i studierna ("{hits[0].rstrip("*")}")')
             score -= 2

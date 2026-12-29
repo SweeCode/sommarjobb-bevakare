@@ -80,7 +80,7 @@ kallor:
   smartrecruiters: [AFRY, Vattenfall, NCC, Sobi, RolandBerger, Evolution]
   teamtailor: [paretosecurities, career.teamtailor.com, precisdigital, jobs.swedbank.com, careers.catalystone.com]
   recruitee: []
-  workday: ["https://boliden.wd3.myworkdayjobs.com/BolidenJobs"]
+  workday: []
   ashby: []
   workable: []
   # Eightfold-karriärsidor (värden i adressen). Ericssons sida (jobs.ericsson.com) svarar 403
@@ -110,11 +110,12 @@ kallor:
     pa: true
     # Roterar mellan fraserna, 3 nya per dag. 3 x 30 dagar = 90 sökningar i månaden, alltså
     # inom SerpApis gratisnivå (100-250/mån). Bevakaren stannar vid taket, så det blir aldrig en kostnad.
+    # Första orten under `plats` läggs till automatiskt i varje fras.
     # Blandat med och utan årtal: många annonser skriver inte ut året i rubriken.
     sokningar: [summer internship, sommarjobb ingenjör, summer analyst ÅÅÅÅ, sommarjobb student,
                 internship engineering, sommarjobb ekonomi, summer intern finance ÅÅÅÅ,
                 sommarpraktik, summer internship tech ÅÅÅÅ]
-    sokningar_per_dag: 3
+    sokningar_per_dag: 6
     max_sokningar_per_manad: 90
 
 # ------------------------------------------------------------

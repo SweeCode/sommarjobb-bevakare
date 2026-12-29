@@ -89,12 +89,18 @@ class Budget:
         self.path.write_text(json.dumps(data) + "\n")
 
 
+def with_place(query: str, place: str) -> str:
+    return query if place.lower() in query.lower() else f"{query} {place}"
+
+
 def fetch(opts: dict, default_place: str, state_dir: str = "data") -> list[Job]:
     key = os.getenv("SERPAPI_KEY")
     if not key:
         raise RuntimeError("sätt SERPAPI_KEY som secret (gratis på serpapi.com)")
     queries = opts.get("sokningar") or ["summer internship ÅÅÅÅ", "sommarjobb student"]
-    queries = [with_year(str(q)) for q in queries]
+    # Google Jobs har ingen svensk version hos SerpApi, så `location` styr svagt. Orten i själva
+    # frasen gör att Google letar där.
+    queries = [with_place(with_year(str(q)), default_place) for q in queries]
     per_day = int(opts.get("sokningar_per_dag", 1))
     budget = Budget(
         Path(state_dir) / "serpapi_usage.json",
@@ -133,7 +139,10 @@ def fetch(opts: dict, default_place: str, state_dir: str = "data") -> list[Job]:
                 budget.refund()
                 # Inte raise_for_status(): dess felmeddelande innehåller adressen med api_key.
                 raise RuntimeError(f"SerpApi svarade {r.status_code} {r.reason}: {_error_text(r)}")
-            for j in parse(r.json()):
+            data = r.json()
+            found = parse(data)
+            log.info("google_jobs: %r gav %d annonser %s", q, len(found), data.get("error") or "")
+            for j in found:
                 jobs.setdefault(j.key, j)
     finally:
         budget.save()

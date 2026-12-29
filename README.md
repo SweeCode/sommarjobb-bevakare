@@ -149,6 +149,8 @@ Att skrapa Google direkt bryter mot deras villkor och blockeras, så bevakaren g
 
 Bevakaren gör högst `sokningar_per_dag` sökningar per dag (standard 1), oavsett hur ofta den körs,
 och räknar dem i `data/serpapi_usage.json` på grenen `bevakar-data`.
+Google Jobs har ingen svensk version hos SerpApi, så källan ger få träffar i Sverige. Första orten under
+`plats` läggs därför till i varje sökfras. LinkedIn-aviseringar ger oftast mer.
 När `max_sokningar_per_manad` (standard 90) är nådd hoppar den över Google resten av månaden, så du
 håller dig alltid inom gratisnivån.
 

@@ -154,3 +154,20 @@ def test_second_run_same_day_keeps_the_list(tmp_path, monkeypatch):
     assert "Software Intern A" in digest.read_text()
     go(TODAY, [("a", lambda: [job("Software Intern B", jid="2")])])
     assert "Software Intern A" in digest.read_text() and "Software Intern B" in digest.read_text()
+
+
+def test_graduation_year_and_deadline_in_text():
+    text = "Finance. You expect to graduate in 2028–2029. Application deadline: 31/01-2027."
+    j = job("Tech Summer Internship", text)
+    assert evaluate(j, cfg(), TODAY)
+    assert "2028" in j.warnings[0] and j.deadline == date(2027, 1, 31)
+    late = job("Tech Summer Internship", text)
+    assert evaluate(late, cfg(arskurs=3), TODAY) and not late.warnings
+    assert not evaluate(job("Finance Intern", "Ansök senast 2026-12-01."), cfg(), TODAY)
+
+
+def test_google_query_gets_place():
+    from bevakare.sources.google_jobs import with_place
+
+    assert with_place("summer internship", "Stockholm") == "summer internship Stockholm"
+    assert with_place("sommarjobb stockholm", "Stockholm") == "sommarjobb stockholm"
