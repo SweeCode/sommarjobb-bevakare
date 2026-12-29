@@ -180,6 +180,10 @@ def evaluate(job: Job, cfg: Config, today: date) -> bool:
     job.deadline = job.deadline or deadline_in_text(text)
     if job.deadline and job.deadline < today:
         return _reject(job, "sista ansökningsdag har passerat")
+    years = [int(y) for y in re.findall(r"\b20\d\d\b", title)]
+    if years and max(years) < season_year(today):
+        # Google Jobs visar ibland kvar gamla annonser, t.ex. "Praktik vår 2026".
+        return _reject(job, "gäller ett tidigare år")
     if cfg.uteslut_ord and has_any(title, cfg.uteslut_ord):
         return _reject(job, "uteslutet ord i titeln")
 
