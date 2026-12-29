@@ -2,6 +2,9 @@ name: Bevaka sommarjobb
 
 on:
   schedule:
+    # GitHub hoppar ofta över schemalagda starter. Därför fler försök på morgonen (05-09 svensk vintertid).
+    # En start som inte behövs avslutas direkt.
+    - cron: "22,37,52 4-7 * * *"
     - cron: "7 * * * *"    # varje timme; hur ofta den faktiskt söker styrs av `uppdatering` i config.yaml
   workflow_dispatch: {}      # kör manuellt från fliken Actions
 

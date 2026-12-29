@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
 from ..config import Config
 from ..models import Job
+from ..season import with_year
 from ..taxonomy import JOB_TYPE_QUERIES
 from .http import parse_date, session
 
 URL = "https://jobsearch.api.jobtechdev.se/search"
 PAGE = 100
+WORKERS = 4  # samtidiga sökningar. En i taget tog 5-9 minuter.
 
 # Länskoder i JobTech (samma som SCB:s). Används för att söka i rätt län, annars fylls
 # varje sökning upp av annonser från hela landet innan Stockholmsannonserna hinns med.
@@ -78,7 +81,7 @@ def build_queries(cfg: Config) -> list[str]:
         if isinstance(cfg.kallor.get("jobtech"), dict)
         else []
     )
-    return list(dict.fromkeys(qs))
+    return list(dict.fromkeys(with_year(q) for q in qs))
 
 
 def fetch(cfg: Config) -> list[Job]:
@@ -91,10 +94,10 @@ def fetch(cfg: Config) -> list[Job]:
     since = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%dT00:00:00")
     regions = [str(r) for r in _as_list(opts.get("regioner"))] or region_codes(cfg)
 
-    s = session()
-    jobs: dict[str, Job] = {}
-
-    def search(q: str, region: list[str], limit: int) -> None:
+    def search(task: tuple[str, list[str], int]) -> list[Job]:
+        q, region, limit = task
+        s = session()
+        found: list[Job] = []
         offset = 0
         while offset < limit:
             params: dict[str, str | int | list[str]] = {
@@ -108,21 +111,26 @@ def fetch(cfg: Config) -> list[Job]:
             r = s.get(URL, params=params, timeout=30)
             r.raise_for_status()
             hits = r.json().get("hits", [])
-            for h in hits:
-                job = _to_job(h)
-                jobs.setdefault(job.key, job)
+            found += [_to_job(h) for h in hits]
             if len(hits) < PAGE:
                 break
             offset += PAGE
+        return found
 
+    tasks: list[tuple[str, list[str], int]] = []
     for q in build_queries(cfg):
         if regions:
             # Först i de valda länen (där vill vi ha allt), sedan en kortare runda i hela
             # landet för annonser utan ort, på distans eller utomlands.
-            search(q, regions, max_per_query)
-            search(q, [], int(opts.get("max_per_fraga_hela_landet", 200)))
+            tasks.append((q, regions, max_per_query))
+            tasks.append((q, [], int(opts.get("max_per_fraga_hela_landet", 200))))
         else:
-            search(q, [], max_per_query)
+            tasks.append((q, [], max_per_query))
+    jobs: dict[str, Job] = {}
+    with ThreadPoolExecutor(WORKERS) as pool:
+        for found in pool.map(search, tasks):
+            for job in found:
+                jobs.setdefault(job.key, job)
     return list(jobs.values())
 
 

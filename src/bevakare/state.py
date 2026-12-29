@@ -17,12 +17,18 @@ class SeenStore:
     def __contains__(self, key: str) -> bool:
         return key in self.data
 
+    def seen_since(self, key: str, since: date) -> bool:
+        return self.data.get(key, "") >= since.isoformat()
+
     @property
     def is_empty(self) -> bool:
         return not self.data
 
     def add(self, key: str, when: date) -> None:
         self.data.setdefault(key, when.isoformat())
+
+    def put(self, key: str, when: date) -> None:
+        self.data[key] = when.isoformat()
 
     def save(self, keep_days: int = 400, today: date | None = None) -> None:
         cutoff = ((today or date.today()) - timedelta(days=keep_days)).isoformat()

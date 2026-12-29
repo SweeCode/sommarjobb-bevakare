@@ -8,6 +8,7 @@ from typing import Any
 import yaml
 
 from . import taxonomy
+from .places import LAN_PLACES
 from .schedule import DAYS, INTERVALS
 
 log = logging.getLogger(__name__)
@@ -56,6 +57,8 @@ class Config:
     @property
     def place_terms(self) -> list[str]:
         out = [o.lower() for o in self.orter] + [county.lower() for county in self.lan]
+        for county in self.lan:
+            out += LAN_PLACES.get(county.lower(), [])
         return list(dict.fromkeys(out))
 
 
