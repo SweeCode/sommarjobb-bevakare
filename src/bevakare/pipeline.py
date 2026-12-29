@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from .config import Config, load_config
-from .matcher import dedupe, evaluate, rank
+from .matcher import content_key, dedupe, evaluate, rank
 from .models import Job
 from .notify import md_escape, render_markdown, send_all
 from .redact import redact
@@ -23,6 +23,12 @@ log = logging.getLogger(__name__)
 class Collected:
     jobs: list[Job] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
+    failed: list[str] = field(default_factory=list)  # namn på källor som inte gick att läsa
+
+
+# Går de här inte att läsa saknas så mycket att körningen ska synas som misslyckad.
+CORE_SOURCES = {"jobtech"}
+REPOST_AFTER = timedelta(days=180)  # samma rubrik från samma företag räknas som ny efter så här lång tid
 
 
 def collect(cfg: Config) -> Collected:
@@ -35,6 +41,7 @@ def collect(cfg: Config) -> Collected:
             msg = redact(f"{name}: {e}")
             log.warning("%s", msg)
             result.errors.append(msg)
+            result.failed.append(name)
             continue
         log.info("%s: %d annonser", name, len(jobs))
         result.jobs.extend(jobs)
@@ -83,6 +90,17 @@ def explain(jobs: list[Job], matching: list[Job]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def write_digest(path: Path, md: str, has_jobs: bool) -> None:
+    """Sparar dagens lista. En senare körning samma dag lägger till i stället för att skriva över."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    old = path.read_text(encoding="utf-8") if path.exists() else ""
+    if old and not has_jobs:
+        return
+    if old and "\n- ★" in old:
+        md = f"{old.rstrip()}\n\n{md}"
+    path.write_text(md, encoding="utf-8")
+
+
 def run(opts: RunOptions) -> int:
     cfg = load_config(opts.config_path)
     today = opts.today or date.today()
@@ -97,8 +115,15 @@ def run(opts: RunOptions) -> int:
     first_run = seen.is_empty
     collected = collect(cfg)
 
-    matching = rank(dedupe([j for j in collected.jobs if evaluate(j, cfg, today)]))
-    new = [j for j in matching if j.key not in seen]
+    accepted = [j for j in collected.jobs if evaluate(j, cfg, today)]
+    # En annons som redan skickats från en källa ska inte komma igen från en annan.
+    for j in accepted:
+        if j.key in seen:
+            seen.add(content_key(j), today)
+    matching = rank(dedupe(accepted))
+    new = [
+        j for j in matching if j.key not in seen and not seen.seen_since(content_key(j), today - REPOST_AFTER)
+    ]
     shown = new[: cfg.max_per_utskick]
     log.info(
         "%d hämtade, %d matchar, %d nya, visar %d",
@@ -124,8 +149,7 @@ def run(opts: RunOptions) -> int:
         return 0
 
     if opts.digest_dir:
-        opts.digest_dir.mkdir(parents=True, exist_ok=True)
-        (opts.digest_dir / f"{today.isoformat()}.md").write_text(md, encoding="utf-8")
+        write_digest(opts.digest_dir / f"{today.isoformat()}.md", md, bool(shown))
 
     result = send_all(shown, cfg, today, md)
     # Spara alltid när körningen gjordes, även om ett utskick misslyckades. Annars ser nästa
@@ -136,9 +160,14 @@ def run(opts: RunOptions) -> int:
         # Annars: markera bara det som visats, resten kommer nästa gång.
         for j in new if first_run else shown:
             seen.add(j.key, today)
+            seen.put(content_key(j), today)
         seen.save(today=today)
     else:
         log.error("Inget utskick lyckades. Annonserna skickas igen vid nästa schemalagda körning.")
-    if result.failed:
+    missing = CORE_SOURCES.intersection(collected.failed)
+    if missing:
+        # Röd körning i Actions, så att GitHub mejlar även när det inte fanns något nytt att skicka.
+        log.error("Viktiga källor gick inte att läsa: %s", ", ".join(sorted(missing)))
+    if result.failed or missing:
         return 1
     return 1 if collected.errors and not collected.jobs else 0

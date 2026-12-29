@@ -66,16 +66,16 @@ JOB_TYPES: dict[str, list[str]] = {
     ],
 }
 
-# Sökfraser som skickas till JobTech per jobbtyp (fritextsökning)
+# Sökfraser som skickas till JobTech per jobbtyp (fritextsökning). ÅÅÅÅ blir nästa sommars årtal.
 JOB_TYPE_QUERIES: dict[str, list[str]] = {
     "sommarjobb": [
         "sommarjobb",
         "sommarjobb student",
-        "sommarjobb 2027",
+        "sommarjobb ÅÅÅÅ",
         "summer job",
         "summer job student",
-        "summer 2027",
-        "sommar 2027",
+        "summer ÅÅÅÅ",
+        "sommar ÅÅÅÅ",
         "sommarvikariat",
     ],
     "internship": [
@@ -424,9 +424,25 @@ LATE_STUDY_HINTS = {
         "år 4",
         "year 4",
         "4th year",
-        "graduating in 2027",
-        "graduating 2027",
-        "examen 2027",
-        "examen våren 2027",
+        "graduating in ÅÅÅÅ",
+        "graduating ÅÅÅÅ",
+        "examen ÅÅÅÅ",
+        "examen våren ÅÅÅÅ",
+        "påbörjat en master*",
+        "påbörjat en relevant master*",
+        "påbörjad master*",
     ],
 }
+
+# Program för färdigutbildade. Sållas bort om man inte valt jobbtypen "trainee".
+GRADUATE_WORDS = [
+    "graduate program*",
+    "graduateprogram*",
+    "graduate programme*",
+    "trainee",
+    "trainees",
+    "traineeprogram*",
+    "trainee program*",
+]
+# Jobbtyp-ord som är så allmänna att även program för färdigutbildade träffas av dem.
+GENERIC_PROGRAM_TERMS = {"program 20*", "programme 20*"}

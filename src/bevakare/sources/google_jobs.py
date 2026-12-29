@@ -19,6 +19,7 @@ from pathlib import Path
 import requests
 
 from ..models import Job
+from ..season import with_year
 from .http import session
 
 log = logging.getLogger(__name__)
@@ -92,7 +93,8 @@ def fetch(opts: dict, default_place: str, state_dir: str = "data") -> list[Job]:
     key = os.getenv("SERPAPI_KEY")
     if not key:
         raise RuntimeError("sätt SERPAPI_KEY som secret (gratis på serpapi.com)")
-    queries = opts.get("sokningar") or ["summer internship 2027", "sommarjobb student"]
+    queries = opts.get("sokningar") or ["summer internship ÅÅÅÅ", "sommarjobb student"]
+    queries = [with_year(str(q)) for q in queries]
     per_day = int(opts.get("sokningar_per_dag", 1))
     budget = Budget(
         Path(state_dir) / "serpapi_usage.json",

@@ -143,7 +143,7 @@ CARD = re.compile(r"<li>(.*?)</li>", re.S)
 
 
 def fetch_direct(opts: dict, default_places: list[str]) -> list[Job]:
-    keywords = opts.get("sokord") or ["summer internship", "sommarjobb", "internship 2027"]
+    keywords = opts.get("sokord") or ["summer internship", "sommarjobb", "internship ÅÅÅÅ"]
     places = opts.get("platser") or default_places[:1] or ["Stockholm"]
     s = requests.Session()
     s.headers["User-Agent"] = (

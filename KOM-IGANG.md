@@ -23,7 +23,7 @@ Allt är gratis. Det tar ungefär 10 minuter. Du behöver bara ett GitHub-konto.
 |---|---|---|
 | Hur | Ett klick | Klona och ladda upp, ett par kommandon |
 | Vem ser din profil och dina jobb | **Alla** (forkar av publika repon är alltid publika) | Bara du |
-| GitHub Actions | Gratis, obegränsat | Gratis upp till 2000 minuter i månaden (bevakaren använder högst ca 750) |
+| GitHub Actions | Gratis, obegränsat | Gratis upp till 2000 minuter i månaden (räcker till några sökningar om dagen, inte till varje timme) |
 | Egen webbsida (GitHub Pages) | Ja | Nej på gratiskonto, men du kan använda [originalets webbsida](https://sweecode.github.io/sommarjobb-bevakare/) |
 | Hämta uppdateringar | Knappen *Sync fork* | `git pull upstream main` |
 

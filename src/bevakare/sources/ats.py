@@ -20,6 +20,7 @@ from datetime import date
 from email.utils import parsedate_to_datetime
 
 from ..models import Job
+from ..season import with_year
 from .http import parse_date, session, strip_html
 
 
@@ -138,7 +139,7 @@ def smartrecruiters(slug: str) -> list[Job]:
 
 
 STUDENT_TITLE = re.compile(
-    r"\bintern(?!al)|summer|sommar|trainee|student|thesis|exjobb|examensarbete|praktik|graduate|\b2027\b"
+    r"\bintern(?!al)|summer|sommar|trainee|student|thesis|exjobb|examensarbete|praktik|graduate|\b20\d\d\b"
 )
 
 
@@ -195,7 +196,7 @@ WORKDAY_SEARCHES = (
     "student",
     "graduate",
     "praktik",
-    "2027",
+    "ÅÅÅÅ",
 )
 
 
@@ -210,7 +211,7 @@ def workday(
     api = f"{base}/wday/cxs/{tenant}/{site}"
     s = session()
     jobs: dict[str, Job] = {}
-    for text in search_texts:
+    for text in map(with_year, search_texts):
         offset = 0
         while offset < max_per_search:
             r = s.post(

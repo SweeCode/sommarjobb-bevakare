@@ -207,7 +207,8 @@
       "betsson"
     ],
     "lever": [
-      "netlight"
+      "netlight",
+      "eu:seb"
     ],
     "smartrecruiters": [
       "AFRY",
@@ -235,8 +236,19 @@
     "städ*",
     "barnskötare",
     "personlig assistent",
-    "lager*",
-    "kassa*",
+    "lager",
+    "lagerarbet*",
+    "lagermedarbet*",
+    "lagerpersonal",
+    "lagerbiträd*",
+    "lagerplock*",
+    "lageroperatör*",
+    "lageransvarig*",
+    "kassa",
+    "kassör*",
+    "kassabiträd*",
+    "kassapersonal",
+    "kassamedarbet*",
     "butik*",
     "säljare",
     "telefonförsäljning",

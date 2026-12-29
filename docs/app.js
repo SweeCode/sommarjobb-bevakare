@@ -155,7 +155,7 @@ kallor:
       pa: false
   google_jobs:
     pa: ${f.google}
-    sokningar: ["summer internship 2027", "sommarjobb student", "summer analyst 2027", "trainee 2027"]
+    sokningar: ["summer internship", "sommarjobb student", "summer analyst ÅÅÅÅ", "sommarjobb ÅÅÅÅ"]
     sokningar_per_dag: 1
     max_sokningar_per_manad: 90
 

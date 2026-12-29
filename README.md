@@ -32,11 +32,11 @@ Första körningen markerar allt den hittar som sett och visar de bästa träffa
   Filtrera på `label:sommarjobb` för att se alla. Stäng gärna en issue när du gått igenom den.
 - **Mappen `digests/` på grenen `bevakar-data`**: en fil per dag (`ÅÅÅÅ-MM-DD.md`) med samma lista,
   sparad för alltid. Välj grenen `bevakar-data` i grenväljaren på repots startsida.
+- Mejl eller Discord/Slack om du slagit på det.
 
 Allt bevakaren sparar (`data/seen.json` med annonser du redan fått, `digests/`) ligger på grenen
 `bevakar-data`, som skapas automatiskt. `main` innehåller bara koden och din `config.yaml`, så den som
 kopierar repot får aldrig med någon annans data.
-- Mejl eller Discord/Slack om du slagit på det.
 
 Varje utskick visar högst `max_per_utskick` annonser (standard 40), bäst först. Resten kommer nästa gång.
 
@@ -119,7 +119,8 @@ uppdatering:
   veckodag: måndag       # bara för veckovis
 ```
 
-GitHub startar bevakaren varje timme och den avgör själv om det är dags. *Run workflow* söker alltid direkt.
+GitHub startar bevakaren varje timme, och oftare på morgonen, och den avgör själv om det är dags.
+GitHub hoppar över en del starter, så listan kan komma någon eller några timmar efter valt klockslag. *Run workflow* söker alltid direkt.
 
 ## LinkedIn
 
@@ -219,8 +220,10 @@ Se [CONTRIBUTING.md](CONTRIBUTING.md) för hur du lägger till en källa eller e
 - **Ett publikt repo syns för alla**, även `config.yaml` (din linje och årskurs), issues och `digests/` på grenen `bevakar-data`.
   Vill du hålla det för dig själv: skapa ett nytt **privat** repo och importera det här
   (*New repository → Import a repository*). Privata repon har 2000 gratisminuter i månaden, vilket
-  räcker även om du söker varje timme. Webbsidan kan du fortsätta använda från det publika repot.
+  räcker till några sökningar om dagen, men inte till `varje_timme`. Webbsidan kan du fortsätta använda från det publika repot.
 - Felmeddelanden rensas från API-nycklar och lösenord innan de hamnar i issues eller `digests/`.
+- Går Platsbanken inte att läsa markeras körningen som misslyckad i Actions, även när inget nytt fanns att skicka.
+- Skriv `ÅÅÅÅ` i en sökfras i `config.yaml` så byts det mot nästa sommars årtal.
 - Om ett utskick (t.ex. mejl) misslyckas sparas ändå att körningen gjorts, så samma lista skickas
   inte om varje timme. Körningen markeras som misslyckad i Actions så att du ser det.
 

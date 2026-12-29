@@ -5,12 +5,24 @@ import re
 from datetime import date, datetime, timezone
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 USER_AGENT = "sommarjobb-bevakare/0.2 (+https://github.com/SweeCode/sommarjobb-bevakare)"
 
 
 def session() -> requests.Session:
     s = requests.Session()
+    # Tillfälliga fel (nätverk, 429, 5xx) provas om, så att en hicka inte kostar en hel dags annonser.
+    # Bara GET: då kan inget skickas två gånger.
+    retry = Retry(
+        total=3,
+        backoff_factor=1,
+        status_forcelist=(429, 500, 502, 503, 504),
+        allowed_methods=("GET",),
+        raise_on_status=False,
+    )
+    s.mount("https://", HTTPAdapter(max_retries=retry))
     s.headers["User-Agent"] = USER_AGENT
     s.headers["Accept"] = "application/json"
     return s
