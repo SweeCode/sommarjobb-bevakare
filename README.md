@@ -118,7 +118,8 @@ brev till en annons. Öppna din kopia i Claude Code och skriv:
 
 Du får en genomgång av kraven, ett anpassat CV, tre förslag på inledning till brevet och frågor där dina egna
 berättelser gör störst skillnad. Det som bara du kan skriva markeras som en lucka, och en färdig PDF skapas
-först när alla luckor är ifyllda. Första mallen är för industri och teknik.
+först när alla luckor är ifyllda. Det finns mallar för industri och teknik, tech, finans och konsult,
+och varje annons i listan får ett förslag på vilken som passar.
 
 Berätta sedan när du har sökt och hur det gick ("jag gick vidare hos Acme"). Skillen för en logg över alla ansökningar
 och visar vilka mallar och vinklar som har gått vidare.
@@ -243,6 +244,7 @@ src/bevakare/
   matcher.py        filtrering och poängsättning
   taxonomy.py       ordlistor för linjer, kategorier och jobbtyper
   schedule.py       hur ofta den söker
+  template.py       föreslår CV-mall för varje annons
   notify.py         GitHub-issue, e-post, webhook
   options.py        valen som webbsidan visar (docs/options.json byggs härifrån)
   sources/          en modul per källa, registry.py kopplar ihop dem med config

@@ -65,6 +65,12 @@ Välj utifrån rollen, inte företaget, och läs filen i `mallar/`:
 | Mall | När |
 |---|---|
 | [industri-teknik](mallar/industri-teknik.md) | Ingenjörsroller, produktion, logistik, inköp, telekom, drift, affärsroller i industri- och teknikbolag |
+| [tech](mallar/tech.md) | Utveckling, data, AI, IT-säkerhet, produkt, mjukvarubolag |
+| [finans](mallar/finans.md) | Bank, kapitalförvaltning, analys, treasury, revision, redovisning |
+| [konsult](mallar/konsult.md) | Managementkonsult, strategi, affärsutveckling, rådgivning |
+
+Bevakarens lista föreslår en mall per annons ("CV-mall: finans"). Den bygger bara på ord i annonsen, så läs rollen och byt om
+en annan passar bättre. Ligger rollen mellan två mallar, välj en som grund och säg vad du lånar från den andra.
 
 Passar ingen mall, använd den närmaste och säg vad du avviker med.
 
@@ -166,5 +172,6 @@ av ett enda nej.
 
 ## Lägga till en mall
 
-Kopiera `mallar/industri-teknik.md`, behåll rubrikerna och lägg till en rad i tabellen i steg 2. En mall
+Kopiera `mallar/industri-teknik.md`, behåll rubrikerna och lägg till en rad i tabellen i steg 2 och sökord i
+`src/bevakare/template.py`. En mall
 innehåller råd och ordning, aldrig en riktig persons uppgifter.

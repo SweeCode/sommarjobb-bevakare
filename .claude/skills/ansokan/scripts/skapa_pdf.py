@@ -148,7 +148,7 @@ def main(argv: list[str] | None = None) -> int:
     print_pdf(browser, source, target)
     source.unlink()
     pages = count_pages(target)
-    print(f"Skapade {target} ({pages} sida{'' if pages == 1 else 'r'})")
+    print(f"Skapade {target} ({pages} {'sida' if pages == 1 else 'sidor'})")
     if pages > 1:
         print("VARNING: längre än en sida. Ta bort innehåll.", file=sys.stderr)
     return 0
