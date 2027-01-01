@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from . import reminders
 from .config import Config, load_config
 from .matcher import content_key, dedupe, evaluate, rank
 from .models import Job
@@ -124,6 +125,7 @@ def run(opts: RunOptions) -> int:
     new = [
         j for j in matching if j.key not in seen and not seen.seen_since(content_key(j), today - REPOST_AFTER)
     ]
+    new = [j for j in reminders.due(cfg, today) if j.key not in seen] + new
     shown = new[: cfg.max_per_utskick]
     log.info(
         "%d hämtade, %d matchar, %d nya, visar %d",

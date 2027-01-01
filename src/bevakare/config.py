@@ -37,6 +37,7 @@ class Config:
     kallor: dict[str, Any] = field(default_factory=dict)
     utskick: dict[str, Any] = field(default_factory=dict)
     uppdatering: dict[str, Any] = field(default_factory=dict)
+    kommande: list[dict[str, Any]] = field(default_factory=list)
 
     # --- härledda listor ---
     @property
@@ -94,6 +95,7 @@ def load_config(path: str | Path) -> Config:
         kallor=raw.get("kallor", {}) or {},
         utskick=raw.get("utskick", {}) or {},
         uppdatering=raw.get("uppdatering", {}) or {},
+        kommande=[k for k in raw.get("kommande_oppningar") or [] if isinstance(k, dict)],
     )
     _validate(cfg)
     return cfg

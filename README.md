@@ -148,8 +148,10 @@ LinkedIn har inget öppet API för jobb, så bevakaren läser **dina egna jobbav
 1. Sök på LinkedIn (t.ex. *summer internship*, Stockholm), slå på **Jobbavisering**, välj *Dagligen* och *E-post*.
    Gör gärna flera (finance intern, software intern, sommarjobb …).
 2. Skapa ett [app-lösenord för Gmail](https://myaccount.google.com/apppasswords) (kräver tvåstegsverifiering).
-3. Lägg till secrets `IMAP_USER` (din Gmail) och `IMAP_PASSWORD` (app-lösenordet).
-4. Sätt `kallor.linkedin.mejl.pa: true`.
+3. Lägg till secrets `IMAP_USER` (din Gmail-adress) och `IMAP_PASSWORD` (app-lösenordet, 16 tecken).
+
+Med `kallor.linkedin.mejl.pa: auto` (standard) slås källan på av sig själv så snart båda secrets finns.
+`true` = alltid på (fel i utskicket om secrets saknas), `false` = av.
 
 Bevakaren läser bara mejl från `jobalerts-noreply@linkedin.com`, ändrar inget i din inkorg,
 och kör jobben genom samma filter som allt annat.
@@ -166,12 +168,19 @@ Att skrapa Google direkt bryter mot deras villkor och blockeras, så bevakaren g
 1. Skapa ett gratiskonto på serpapi.com och kopiera din API-nyckel.
 2. Lägg den som secret `SERPAPI_KEY` och sätt `kallor.google_jobs.pa: true`.
 
-Bevakaren gör högst `sokningar_per_dag` sökningar per dag (standard 1), oavsett hur ofta den körs,
-och räknar dem i `data/serpapi_usage.json` på grenen `bevakar-data`.
-Google Jobs har ingen svensk version hos SerpApi, så källan ger få träffar i Sverige. Första orten under
-`plats` läggs därför till i varje sökfras. LinkedIn-aviseringar ger oftast mer.
-När `max_sokningar_per_manad` (standard 90) är nådd hoppar den över Google resten av månaden, så du
-håller dig alltid inom gratisnivån.
+Bevakaren gör högst `sokningar_per_dag` sökningar per dag, oavsett hur ofta den körs,
+och räknar dem i `data/serpapi_usage.json` på grenen `bevakar-data`. Före sökningarna frågar den
+SerpApi (gratis) hur många sökningar kontot har kvar och sprider dem jämnt över resten av månaden,
+så kvoten räcker hela månaden oavsett om kontot har 100 eller 250 gratissökningar.
+Sökfraserna roteras tillsammans med orterna i `google_jobs.orter` (annars första orten under `plats`),
+och `sidor_per_sokning: 2` hämtar nästa sida när den första är full.
+När `max_sokningar_per_manad` är nådd hoppar den över Google resten av månaden.
+
+## Kända öppningsdatum
+
+Många stora sommarprogram säger i förväg när ansökan öppnar och har kort ansökningstid. Lägg dem under
+`kommande_oppningar` i config (datum, stanger, foretag, roll, url). Från den dagen och en vecka framåt
+hamnar en påminnelse med länken överst i utskicket, en gång.
 
 ## Fler sätt att få listan
 

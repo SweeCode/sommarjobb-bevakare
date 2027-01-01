@@ -33,6 +33,13 @@ JOB_ID = re.compile(r"linkedin\.com/(?:comm/)?jobs/view/(\d+)")
 
 
 # ---------------------------------------------------------------- 1. mejl
+def has_credentials() -> bool:
+    return bool(
+        (os.getenv("IMAP_USER") or os.getenv("SMTP_USER"))
+        and (os.getenv("IMAP_PASSWORD") or os.getenv("SMTP_PASSWORD"))
+    )
+
+
 def fetch_from_email(opts: dict) -> list[Job]:
     user = os.getenv("IMAP_USER") or os.getenv("SMTP_USER")
     pw = os.getenv("IMAP_PASSWORD") or os.getenv("SMTP_PASSWORD")

@@ -27,8 +27,12 @@ def source_tasks(cfg: Config) -> Iterator[tuple[str, Fetch]]:
             yield f"{name}/{slug}", partial(fetch, slug)
 
     li = cfg.kallor.get("linkedin") or {}
-    if _enabled(li.get("mejl")):
-        yield "linkedin/mejl", partial(linkedin.fetch_from_email, li["mejl"])
+    raw_mejl = li.get("mejl")
+    mejl: dict = raw_mejl if isinstance(raw_mejl, dict) else {}
+    # pa: auto = på så snart IMAP_USER och IMAP_PASSWORD finns som secrets, annars tyst av.
+    auto = str(mejl.get("pa", "")).lower() == "auto"
+    if (auto and linkedin.has_credentials()) or (not auto and _enabled(mejl)):
+        yield "linkedin/mejl", partial(linkedin.fetch_from_email, mejl)
     if _enabled(li.get("direkt")):
         yield "linkedin/direkt", partial(linkedin.fetch_direct, li["direkt"], cfg.orter)
 

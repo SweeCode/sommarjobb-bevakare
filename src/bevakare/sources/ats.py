@@ -15,9 +15,14 @@ I config listar man företagens "slug", dvs. namnet i deras karriärsidas adress
 from __future__ import annotations
 
 import re
+import time
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from datetime import date
 from email.utils import parsedate_to_datetime
+from functools import partial
+
+import requests
 
 from ..models import Job
 from ..season import with_year
@@ -200,6 +205,23 @@ WORKDAY_SEARCHES = (
 )
 
 
+WORKDAY_PAUSE = 1.5  # sekunder mellan anrop; Workday svarar 429 om man frågar för tätt
+
+
+def _polite(call: Callable[[], requests.Response], tries: int = 4) -> requests.Response:
+    """Pausar före varje Workday-anrop och väntar ut 429 (Too Many Requests)."""
+    r: requests.Response | None = None
+    for attempt in range(tries):
+        time.sleep(WORKDAY_PAUSE)
+        r = call()
+        if r.status_code != 429:
+            return r
+        wait = r.headers.get("Retry-After", "")
+        time.sleep(float(wait) if wait.isdigit() else 10 * (attempt + 1))
+    assert r is not None
+    return r
+
+
 def workday(
     url: str, search_texts: tuple[str, ...] = WORKDAY_SEARCHES, max_per_search: int = 100
 ) -> list[Job]:
@@ -214,11 +236,8 @@ def workday(
     for text in map(with_year, search_texts):
         offset = 0
         while offset < max_per_search:
-            r = s.post(
-                f"{api}/jobs",
-                json={"appliedFacets": {}, "limit": 20, "offset": offset, "searchText": text},
-                timeout=30,
-            )
+            body = {"appliedFacets": {}, "limit": 20, "offset": offset, "searchText": text}
+            r = _polite(partial(s.post, f"{api}/jobs", json=body, timeout=30))
             r.raise_for_status()
             postings = r.json().get("jobPostings", [])
             for j in postings:
@@ -243,7 +262,7 @@ def workday(
             continue
         try:
             path = job.id.split(":", 1)[1]
-            d = s.get(f"{api}{path}", timeout=30)
+            d = _polite(partial(s.get, f"{api}{path}", timeout=30))
             d.raise_for_status()
             info = d.json().get("jobPostingInfo") or {}
             locs = [info.get("location") or "", *(info.get("additionalLocations") or [])]

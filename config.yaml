@@ -44,7 +44,9 @@ uteslut_ord: [undersköterska, sjuksköterska, vårdbiträde, lokalvård*, städ
               # vård och omsorg (dyker annars upp eftersom regionerna annonserar många sommarjobb)
               tandläkar*, tandskötersk*, tandhygienist*, biomedicinsk*, läkarstud*, underläkare,
               sjukskötersk*, omvårdnad*, fysioterapeut*, arbetsterapeut*, ambulans*, barnmorsk*,
-              hemtjänst*, äldreomsorg*, lss, kollo*, elevassistent*, köksbiträde*, djursjukhus*]
+              hemtjänst*, äldreomsorg*, lss, kollo*, elevassistent*, köksbiträde*, djursjukhus*,
+              # rekrytering och bemanning (annonser om att jobba på en rekryteringsfirma)
+              bemanning*, rekryter*, headhunt*]
 
 # Företag som alltid hamnar högre upp i listan.
 favoritforetag: []
@@ -80,7 +82,8 @@ kallor:
   smartrecruiters: [AFRY, Vattenfall, NCC, Sobi, RolandBerger, Evolution]
   teamtailor: [paretosecurities, career.teamtailor.com, precisdigital, jobs.swedbank.com, careers.catalystone.com]
   recruitee: []
-  workday: []
+  # Boliden (bl.a. Treasury i Stockholm). Workday frågas långsamt för att undvika 429.
+  workday: ["https://boliden.wd3.myworkdayjobs.com/BolidenJobs"]
   ashby: []
   workable: []
   # Eightfold-karriärsidor (värden i adressen). Ericssons sida (jobs.ericsson.com) svarar 403
@@ -95,7 +98,9 @@ kallor:
   # 3) Sätt pa: true nedan.
   linkedin:
     mejl:
-      pa: false
+      # auto = slås på av sig själv när secrets IMAP_USER (din Gmail) och IMAP_PASSWORD
+      # (ett Gmail-applösenord) finns. true = alltid på, false = av.
+      pa: auto
       dagar_bakat: 3
     # Direkt hämtning från LinkedIns publika jobbsök. Bryter mot LinkedIns villkor och
     # blockeras ofta från GitHub. Avstängd som standard, använd på egen risk.
@@ -108,15 +113,32 @@ kallor:
   # Bevakaren räknar sökningarna och stannar vid taket, så det blir aldrig en kostnad.
   google_jobs:
     pa: true
-    # Roterar mellan fraserna, 3 nya per dag. 3 x 30 dagar = 90 sökningar i månaden, alltså
-    # inom SerpApis gratisnivå (100-250/mån). Bevakaren stannar vid taket, så det blir aldrig en kostnad.
-    # Första orten under `plats` läggs till automatiskt i varje fras.
+    # Roterar mellan alla kombinationer av fras och ort. Bevakaren frågar SerpApi hur många
+    # sökningar kontot har kvar och sprider dem över resten av månaden, så kvoten räcker hela
+    # månaden oavsett om kontot har 100 eller 250 gratissökningar. Det blir aldrig en kostnad.
     # Blandat med och utan årtal: många annonser skriver inte ut året i rubriken.
     sokningar: [summer internship, sommarjobb ingenjör, summer analyst ÅÅÅÅ, sommarjobb student,
                 praktik ingenjör, sommarjobb ekonomi, summer intern finance ÅÅÅÅ,
-                sommarpraktik, summer internship tech ÅÅÅÅ]
-    sokningar_per_dag: 3
-    max_sokningar_per_manad: 90
+                sommarpraktik, summer internship tech ÅÅÅÅ, summer internship engineering ÅÅÅÅ,
+                sommarjobb teknik ÅÅÅÅ, summer job ÅÅÅÅ]
+    orter: [Stockholm, Uppsala, Södertälje]
+    sokningar_per_dag: 8
+    sidor_per_sokning: 2      # nästa sida (10 träffar till) när första sidan är full
+    max_sokningar_per_manad: 240
+
+# ------------------------------------------------------------
+# Kända öppningsdatum. Den dag ansökan öppnar hamnar en påminnelse överst i utskicket.
+# datum = när ansökan öppnar, stanger = sista dag (valfri). Stryk rader som passerat.
+# ------------------------------------------------------------
+kommande_oppningar:
+  - {datum: 2027-01-12, stanger: 2027-02-21, foretag: Scania, roll: Summer Technology Program 2027, ort: Södertälje,
+     url: "https://www.scania.com/group/en/home/career/students-and-graduates/summer-technology-program.html"}
+  - {datum: 2027-01-15, stanger: 2027-02-02, foretag: Trafikverket, roll: Sommarjobb 2027 omgång 1,
+     url: "https://www.trafikverket.se/om-oss/jobba-hos-oss/for-dig-som-studerar/sommarjobba-hos-oss/"}
+  - {datum: 2027-02-01, foretag: Ellevio, roll: Sommarjobb 2027 (öppnar jan/feb via Clevry),
+     url: "https://www.ellevio.se/karriar/student/", notering: kolla sidan, datumet är ungefärligt}
+  - {datum: 2027-02-19, stanger: 2027-03-07, foretag: Trafikverket, roll: Sommarjobb 2027 omgång 2,
+     url: "https://www.trafikverket.se/om-oss/jobba-hos-oss/for-dig-som-studerar/sommarjobba-hos-oss/"}
 
 # ------------------------------------------------------------
 # Utskick varje morgon

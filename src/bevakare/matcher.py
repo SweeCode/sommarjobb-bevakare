@@ -162,6 +162,18 @@ def _reject(job: Job, reason: str) -> bool:
     return False
 
 
+TERM_WORDS = ["höst*", "vår", "våren", "vårterminen", "spring", "autumn", "fall", "termin*", "lia", "lia-*"]
+SUMMER_WORDS = ["sommar*", "summer*", "semester*", "juni", "juli", "augusti", "june", "july", "august"]
+
+
+def is_term_internship(title: str, jobbtyper: list[str]) -> bool:
+    """Praktik/LIA som görs under terminen (höst/vår) och inte nämner sommaren."""
+    if "exjobb" in jobbtyper or "deltid" in jobbtyper:
+        return False
+    praktik = has_any(title, ["praktik*", "lia", "lia-*", "internship*", "intern"])
+    return praktik and has_any(title, TERM_WORDS) and not has_any(title, SUMMER_WORDS)
+
+
 def evaluate(job: Job, cfg: Config, today: date) -> bool:
     """Bedömer en annons. Sätter score/reasons/warnings och returnerar om den ska visas.
 
@@ -186,6 +198,9 @@ def evaluate(job: Job, cfg: Config, today: date) -> bool:
         return _reject(job, "gäller ett tidigare år")
     if cfg.uteslut_ord and has_any(title, cfg.uteslut_ord):
         return _reject(job, "uteslutet ord i titeln")
+    if is_term_internship(title, cfg.jobbtyper):
+        # "Praktik höst 2026 & vår 2027", "LIA-praktik": en del av utbildningen under terminen.
+        return _reject(job, "praktik under terminen, inte sommar")
 
     # Jobbtypen kan stå i titeln eller i texten. I texten räknas den bara om den inte
     # står som merit ("erfarenhet från sommarjobb är meriterande").
