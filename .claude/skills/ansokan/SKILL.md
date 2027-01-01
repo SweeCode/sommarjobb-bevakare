@@ -70,22 +70,38 @@ Passar ingen mall, använd den närmaste och säg vad du avviker med.
 
 ### 3. Fråga efter berättelser
 
-Ställ två eller tre frågor, inte fler. Välj de krav där en egen berättelse gör störst skillnad och där
+Ställ två eller tre frågor, inte fler. Fråga om den erfarenhet som ligger närmast rollen: för tekniska och
+ekonomiska roller projekt, studier, analys och uppdrag före servicejobb. Välj de krav där en egen berättelse gör störst skillnad och där
 `berattelser.md` inte redan har ett svar. Fråga efter en händelse, inte en egenskap:
 
 - Inte "är du bra på att samarbeta?" utan "berätta om ett pass när något gick fel. Vad hände, vad gjorde du
   och hur slutade det?"
 - En fråga handlar om motivet: "vad fick dig att stanna vid just den här annonsen?"
 
-Be studenten skriva som de pratar. Spara svaren ordagrant i `berattelser.md` med rubrik, datum och vilka
-egenskaper de visar. Fortsätt med utkastet under tiden och markera luckorna (steg 4).
+Be studenten skriva som de pratar. Spara svaren ordagrant i `berattelser.md` med rubrik, datum, vilka
+egenskaper de visar och vilka roller de passar för.
+
+**Välj berättelse efter rollen.** Något som är vardag i sin bransch, som en stressig lördag i en butik, är starkt för
+service- och kundroller men säger lite i en ansökan till en teknik- eller finansroll. Finns ingen berättelse som
+passar, fråga efter en ny i stället för att använda en svag. Spara ändå den gamla.
+
+Fortsätt med utkastet medan du väntar på svar och markera luckorna (steg 4).
 
 ### 4. Skriv utkast med flera förslag
 
 **CV:** fyll i `cv.yaml` enligt mallen (format: `mallar/exempel-cv.yaml`). Välj bort det som inte hjälper i den
 här ansökan. Använd annonsens ord där de är sanna.
 
-**Brev eller motivering:** ge tre öppningar med olika vinkel, till exempel teknik, affär och personlig. De ska
+**Brev**, högst en sida, i den här ordningen om studenten inte vill ha en annan:
+
+1. **Kort sammanfattning kopplad till jobbet.** Vem du är, vad du söker och varför just den rollen.
+2. **Den mest relevanta erfarenheten** för rollen, med vad du gjorde.
+3. **Teknik**, om det passar jobbet. Hoppa annars över delen.
+4. **Personliga egenskaper**, var och en kopplad till något från arbetslivet, aldrig som en lös uppräkning.
+
+Avsluta med en mening om när du kan börja eller att du gärna berättar mer.
+
+Ge tre versioner av sammanfattningen med olika vinkel, till exempel teknik, affär och personlig. De ska
 skilja sig i innehåll, inte bara i ordval. Säg vilken du rekommenderar och varför. Skriv resten av texten
 en gång, utifrån den rekommenderade.
 
