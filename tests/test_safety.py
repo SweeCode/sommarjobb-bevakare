@@ -47,6 +47,7 @@ def test_markdown_neutralises_mentions_and_links():
 def test_markdown_keeps_normal_links():
     md = notify.render_markdown([_job(url="https://x.se/a(b)")], Config(), date(2026, 12, 21), 1)
     assert "[Summer Intern](https://x.se/a%28b%29)" in md
+    assert "/ansokan" in md
 
 
 def test_discord_payload_blocks_mentions(monkeypatch):

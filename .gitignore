@@ -15,3 +15,6 @@ htmlcov/
 /data/
 /digests/
 /state/
+
+# Dina CV:n, brev och berättelser (skillen ansokan). Ska aldrig till GitHub.
+/ansokningar/

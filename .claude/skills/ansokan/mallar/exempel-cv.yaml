@@ -1,0 +1,23 @@
+# Påhittad person. Kopiera strukturen, inte innehållet.
+sprak: sv                       # sv eller en
+namn: Kim Exempelsson
+kontakt: [Luleå, 070-000 00 00, kim@example.com]
+# profil: en valfri mening högst upp
+sektioner:
+  - rubrik: Utbildning
+    poster:
+      - titel: Civilingenjör maskinteknik
+        plats: Luleå tekniska universitet
+        tid: aug 2026 – jun 2031
+        punkter: [Årskurs 1]
+  - rubrik: Erfarenhet
+    poster:
+      - titel: Lagermedarbetare
+        plats: Exempellager AB
+        tid: jun 2025 – aug 2025
+        punkter:
+          - Plockade och packade order i lagersystemet.
+  - rubrik: Kompetenser
+    rader:                      # etikett och text på en rad
+      - [Programmering, "Python, MATLAB"]
+      - [Språk, "svenska (modersmål), engelska (flytande)"]
