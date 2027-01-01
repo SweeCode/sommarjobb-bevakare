@@ -36,15 +36,13 @@ Utelämna den inledande sammanfattningen om den bara räknar upp egenskaper.
 
 ## Brev
 
-Högst en sida, fyra delar:
+Följ ordningen i SKILL.md, steg 4. För den här mallen gäller:
 
-1. **Öppning.** Vem du är, vad du söker och ett konkret skäl. Välj vinkel:
-   - *Teknik:* något du har byggt eller vill förstå, kopplat till vad företaget gör.
-   - *Affär:* hur teknik, flöden och ekonomi möts i rollen.
-   - *Personlig:* en händelse eller erfarenhet som förklarar varför du söker.
-2. **Så kan jag bidra.** Två eller tre krav ur annonsen, vart och ett med ett exempel.
-3. **En berättelse.** En händelse som visar hur du arbetar. Den ska komma från `berattelser.md`.
-4. **Avslut.** När du kan arbeta och att du gärna berättar mer.
+- **Vinkel i sammanfattningen:** *teknik* (något du har byggt eller vill förstå), *affär* (hur teknik, flöden och ekonomi
+  möts i rollen) eller *personlig* (en erfarenhet som förklarar varför du söker).
+- **Mest relevanta erfarenhet:** uppdrag där du har planerat, analyserat eller hållit ett flöde igång går före service.
+- **Teknik:** ta med för roller nära produkt, data, produktion eller system. Annars räcker en mening eller inget.
+- **Personliga egenskaper:** helst ett exempel med analys, planering eller något du har byggt.
 
 ## Undvik
 

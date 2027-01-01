@@ -116,7 +116,7 @@ brev till en annons. Öppna din kopia i Claude Code och skriv:
 /ansokan https://länk-till-annonsen
 ```
 
-Du får en genomgång av kraven, ett anpassat CV, tre förslag på öppning till brevet och frågor där dina egna
+Du får en genomgång av kraven, ett anpassat CV, tre förslag på inledning till brevet och frågor där dina egna
 berättelser gör störst skillnad. Det som bara du kan skriva markeras som en lucka, och en färdig PDF skapas
 först när alla luckor är ifyllda. Första mallen är för industri och teknik.
 
