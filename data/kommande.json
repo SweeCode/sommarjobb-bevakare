@@ -1,0 +1,104 @@
+{
+ "https://peab.se/karriar/studerande/sommarjobb/": {
+  "url": "https://peab.se/karriar/studerande/sommarjobb/",
+  "company": "Peab",
+  "title": "Sommarjobb",
+  "origin": "config",
+  "status": "okänd",
+  "opens": "",
+  "closes": "",
+  "first_seen": "2027-01-01",
+  "last_checked": "2027-01-01",
+  "failures": 0,
+  "notified": "",
+  "history": []
+ },
+ "https://www.ellevio.se/karriar/student/": {
+  "url": "https://www.ellevio.se/karriar/student/",
+  "company": "Ellevio",
+  "title": "Sommarjobb 2027 (öppnar jan/feb via Clevry)",
+  "origin": "config",
+  "status": "okänd",
+  "opens": "2027-02-01",
+  "closes": "",
+  "first_seen": "2027-01-01",
+  "last_checked": "2027-01-01",
+  "failures": 0,
+  "notified": "",
+  "history": []
+ },
+ "https://www.ericsson.com/en/careers/global-locations/sweden/summer-internship": {
+  "url": "https://www.ericsson.com/en/careers/global-locations/sweden/summer-internship",
+  "company": "Ericsson",
+  "title": "Summer Internship Stockholm",
+  "origin": "config",
+  "status": "okänd",
+  "opens": "",
+  "closes": "",
+  "first_seen": "2027-01-01",
+  "last_checked": "2027-01-01",
+  "failures": 1,
+  "notified": "",
+  "history": []
+ },
+ "https://www.ncc.se/jobba-pa-ncc/student/sommarjobb/": {
+  "url": "https://www.ncc.se/jobba-pa-ncc/student/sommarjobb/",
+  "company": "NCC",
+  "title": "Sommarjobb",
+  "origin": "config",
+  "status": "öppen",
+  "opens": "",
+  "closes": "",
+  "first_seen": "2027-01-01",
+  "last_checked": "2027-01-01",
+  "failures": 0,
+  "notified": "",
+  "history": [
+   "2027-01-01 okänd -> öppen"
+  ]
+ },
+ "https://www.saab.com/career/students": {
+  "url": "https://www.saab.com/career/students",
+  "company": "Saab",
+  "title": "Sommarjobb för studenter",
+  "origin": "config",
+  "status": "okänd",
+  "opens": "",
+  "closes": "",
+  "first_seen": "2027-01-01",
+  "last_checked": "2027-01-01",
+  "failures": 0,
+  "notified": "",
+  "history": []
+ },
+ "https://www.scania.com/group/en/home/career/students-and-graduates/summer-technology-program.html": {
+  "url": "https://www.scania.com/group/en/home/career/students-and-graduates/summer-technology-program.html",
+  "company": "Scania",
+  "title": "Summer Technology Program 2027",
+  "origin": "config",
+  "status": "okänd",
+  "opens": "2027-01-12",
+  "closes": "2027-02-21",
+  "first_seen": "2027-01-01",
+  "last_checked": "2027-01-01",
+  "failures": 0,
+  "notified": "",
+  "history": []
+ },
+ "https://www.trafikverket.se/om-oss/jobba-hos-oss/for-dig-som-studerar/sommarjobba-hos-oss/": {
+  "url": "https://www.trafikverket.se/om-oss/jobba-hos-oss/for-dig-som-studerar/sommarjobba-hos-oss/",
+  "company": "Trafikverket",
+  "title": "Sommarjobb 2027 omgång 2",
+  "origin": "config",
+  "status": "öppen",
+  "opens": "2027-02-19",
+  "closes": "2027-03-07",
+  "first_seen": "2027-01-01",
+  "last_checked": "2027-01-01",
+  "failures": 0,
+  "notified": "",
+  "history": [
+   "2027-01-01 okänd -> öppen"
+  ]
+ }
+}
