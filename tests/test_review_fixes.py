@@ -175,4 +175,4 @@ def test_google_query_gets_place():
 
 def test_last_years_ads_are_rejected():
     assert not evaluate(job("Praktik finans - Höst 2025 & Vår 2026"), cfg(), TODAY)
-    assert evaluate(job("Praktik finans - Höst 2026 & Vår 2027"), cfg(), TODAY)
+    assert evaluate(job("Praktik finans - Sommar 2027"), cfg(), TODAY)
