@@ -38,6 +38,7 @@ class Config:
     utskick: dict[str, Any] = field(default_factory=dict)
     uppdatering: dict[str, Any] = field(default_factory=dict)
     kommande: list[dict[str, Any]] = field(default_factory=list)
+    bevaka_sidor: list[dict[str, Any]] = field(default_factory=list)
 
     # --- härledda listor ---
     @property
@@ -96,6 +97,7 @@ def load_config(path: str | Path) -> Config:
         utskick=raw.get("utskick", {}) or {},
         uppdatering=raw.get("uppdatering", {}) or {},
         kommande=[k for k in raw.get("kommande_oppningar") or [] if isinstance(k, dict)],
+        bevaka_sidor=[k for k in raw.get("bevaka_sidor") or [] if isinstance(k, dict)],
     )
     _validate(cfg)
     return cfg

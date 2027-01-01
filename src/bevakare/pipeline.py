@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import logging
+import shutil
+import tempfile
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from . import reminders
+from . import reminders, upcoming
 from .config import Config, load_config
 from .matcher import content_key, dedupe, evaluate, rank
 from .models import Job
@@ -125,7 +127,16 @@ def run(opts: RunOptions) -> int:
     new = [
         j for j in matching if j.key not in seen and not seen.seen_since(content_key(j), today - REPOST_AFTER)
     ]
-    new = [j for j in reminders.due(cfg, today) if j.key not in seen] + new
+    # Kommande jobb: bevaka sidor där ansökan inte öppnat än och pinga när de öppnar.
+    # Vid en torrkörning läses sidorna men listan sparas på en tillfällig plats.
+    state_dir = opts.state_path.parent if not opts.dry_run else Path(tempfile.mkdtemp())
+    if opts.dry_run and (opts.state_path.parent / "kommande.json").exists():
+        shutil.copy(opts.state_path.parent / "kommande.json", state_dir / "kommande.json")
+    plings, upcoming_md = upcoming.run(cfg, matching, state_dir, today)
+    plings = [j for j in plings if j.key not in seen]
+    done = upcoming.notified_urls(state_dir)
+    due = [j for j in reminders.due(cfg, today) if j.key not in seen and j.url not in done]
+    new = plings + due + new
     shown = new[: cfg.max_per_utskick]
     log.info(
         "%d hämtade, %d matchar, %d nya, visar %d",
@@ -138,7 +149,7 @@ def run(opts: RunOptions) -> int:
     if opts.explain:
         print(explain(collected.jobs, matching))
 
-    md = render_markdown(shown, cfg, today, len(new))
+    md = render_markdown(shown, cfg, today, len(new)) + upcoming_md
     if collected.errors:
         md += (
             "\n<details><summary>Källor som inte gick att läsa</summary>\n\n"

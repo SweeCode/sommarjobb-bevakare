@@ -182,6 +182,19 @@ Många stora sommarprogram säger i förväg när ansökan öppnar och har kort 
 `kommande_oppningar` i config (datum, stanger, foretag, roll, url). Från den dagen och en vecka framåt
 hamnar en påminnelse med länken överst i utskicket, en gång.
 
+## Kommande jobb som inte öppnat än
+
+Bevakaren håller en lista över roller som har en sida men där ansökan inte öppnat än
+(`data/kommande.json` på grenen `bevakar-data`). Listan fylls på av sig själv:
+
+- sidorna under `bevaka_sidor` och `kommande_oppningar` i config,
+- annonser från källorna som skriver att ansökan öppnar senare ("ansökan öppnar 12 januari",
+  "applications open in February"). De får en varning i utskicket om att de bevakas.
+
+Vid varje körning läses sidorna. När en sida går från "inte öppen än" (eller stängd) till öppen,
+eller när datumet som sidan själv angav har kommit, kommer en pling överst i utskicket:
+**Nu går det att söka**. Längst ner i utskicket finns en hopfälld lista över allt som bevakas.
+
 ## Fler sätt att få listan
 
 Secrets följer aldrig med när repot forkas eller kopieras. Alla skaffar sin egen gratis SerpApi-nyckel
