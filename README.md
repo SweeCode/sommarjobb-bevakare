@@ -107,6 +107,25 @@ varje källa gav, varför resten sållades bort och vilka studentroller som näs
 | Sista ansökningsdag inom en vecka | +1 (och en ⚠️) |
 | Verkar kräva masterstudent och du går år 1–3 | −2 (och en ⚠️) |
 
+## Sök jobbet: CV och personligt brev
+
+Repot innehåller en [skill för Claude Code](.claude/skills/ansokan/SKILL.md) som hjälper dig att anpassa CV och
+brev till en annons. Öppna din kopia i Claude Code och skriv:
+
+```
+/ansokan https://länk-till-annonsen
+```
+
+Du får en genomgång av kraven, ett anpassat CV, tre förslag på öppning till brevet och frågor där dina egna
+berättelser gör störst skillnad. Det som bara du kan skriva markeras som en lucka, och en färdig PDF skapas
+först när alla luckor är ifyllda. Första mallen är för industri och teknik.
+
+Berätta sedan när du har sökt och hur det gick ("jag gick vidare hos Acme"). Skillen för en logg över alla ansökningar
+och visar vilka mallar och vinklar som har gått vidare.
+
+Dina uppgifter sparas i mappen `ansokningar/`, som git ignorerar. De hamnar alltså inte på GitHub. PDF:erna görs med
+Chrome, Edge eller Chromium på din dator.
+
 ## Hur ofta den söker
 
 Välj i `config.yaml`:
@@ -206,6 +225,7 @@ src/bevakare/
   options.py        valen som webbsidan visar (docs/options.json byggs härifrån)
   sources/          en modul per källa, registry.py kopplar ihop dem med config
 docs/               webbsidan (GitHub Pages)
+.claude/skills/     skillen ansokan (CV och personligt brev)
 tests/              pytest
 ```
 

@@ -21,6 +21,10 @@ log = logging.getLogger(__name__)
 
 GITHUB_API = "https://api.github.com"
 DISCORD_LIMIT = 1900
+APPLY_HINT = (
+    "✍️ **Vill du söka någon av dem?** Öppna ditt repo i Claude Code och skriv `/ansokan` följt av annonsens "
+    "länk, så får du hjälp med CV och personligt brev."
+)
 
 
 _MD_SPECIAL = re.compile(r"([\\`*_{}\[\]()<>#|~!])")
@@ -95,6 +99,7 @@ def render_markdown(jobs: list[Job], cfg: Config, today: date, total_new: int) -
         lines.extend(f"  ⚠️ {md_escape(w)}" for w in j.warnings)
     if total_new > len(jobs):
         lines.append(f"\n_…och {total_new - len(jobs)} till som kommer nästa gång (höj max_per_utskick)._")
+    lines.append(f"\n{APPLY_HINT}")
     return "\n".join(lines) + "\n"
 
 
