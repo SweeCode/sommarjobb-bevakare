@@ -149,7 +149,7 @@ kallor:
   eightfold: ${y(c.eightfold)}
   linkedin:
     mejl:
-      pa: ${f.linkedin}
+      pa: ${f.linkedin ? "auto" : "false"}
       dagar_bakat: 3
     direkt:
       pa: false
@@ -220,6 +220,9 @@ async function main() {
     link.hidden = !/^[\w.-]+\/[\w.-]+$/.test(repo);
     link.href = `https://github.com/${repo}/edit/main/config.yaml`;
     $("readme-link").href = repo ? `https://github.com/${repo}#readme` : "#";
+    $("secrets-link").href = !link.hidden
+      ? `https://github.com/${repo}/settings/secrets/actions`
+      : "https://docs.github.com/actions/security-guides/using-secrets-in-github-actions";
 
     $("output").textContent = toYaml(readForm(opts), opts);
     saveState();
@@ -227,6 +230,10 @@ async function main() {
 
   document.addEventListener("input", render);
   document.addEventListener("change", render);
+  // Visa LinkedIn-guiden när man kryssar i LinkedIn.
+  $("linkedin").addEventListener("change", (e) => {
+    if (e.target.checked) $("linkedin-guide").open = true;
+  });
 
   $("copy").addEventListener("click", async () => {
     try {

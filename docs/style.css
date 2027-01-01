@@ -95,6 +95,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .switch.big input { margin-top: 3px; }
 
 details { margin-top: 10px; }
+.guide { border: 1px solid var(--line, #e5e7eb); border-radius: 8px; padding: 8px 12px; }
+.guide summary { cursor: pointer; font-weight: 600; }
 summary { cursor: pointer; color: var(--muted); }
 
 .howto { margin: 0 0 16px; padding-left: 20px; }

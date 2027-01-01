@@ -46,5 +46,5 @@ def test_generated_config_loads(tmp_path):
     assert cfg.universitet == 'KTH "test"'
     assert cfg.orter == ["Stockholm", "Solna"]
     assert cfg.uppdatering == {"intervall": "veckovis", "klockslag": "07:30", "veckodag": "måndag"}
-    assert cfg.kallor["linkedin"]["mejl"]["pa"] is True
+    assert cfg.kallor["linkedin"]["mejl"]["pa"] == "auto"
     assert cfg.favoritforetag == ["spotify"]

@@ -105,6 +105,27 @@
           <label class="switch"><input id="linkedin" type="checkbox"> LinkedIn via mina jobbaviseringar i mejlen</label>
           <label class="switch"><input id="google" type="checkbox"> Google Jobs (gratis SerpApi-nyckel)</label>
         </div>
+        <details id="linkedin-guide" class="guide">
+          <summary>Så kopplar du in LinkedIn (ca 10 minuter)</summary>
+          <p>Bevakaren läser de jobbaviseringar som LinkedIn mejlar dig. Den ändrar inget i din inkorg och läser
+            bara mejl från <code>jobalerts-noreply@linkedin.com</code>.</p>
+          <ol class="howto">
+            <li><b>Skapa jobbaviseringar på LinkedIn.</b> Sök på
+              <a href="https://www.linkedin.com/jobs/" target="_blank" rel="noopener">LinkedIn Jobb</a>, till exempel
+              <i>summer internship</i>, <i>sommarjobb ingenjör</i> och <i>finance intern</i>, med orten du valt ovan.
+              Slå på <b>Jobbavisering</b> och välj <i>Dagligen</i> och <i>E-post</i>. Gör gärna 3–4 stycken.</li>
+            <li><b>Se till att aviseringarna går till en Gmail.</b> Ändra annars e-postadressen under
+              LinkedIns inställningar för kommunikation.</li>
+            <li><b>Skapa ett applösenord för Gmail.</b> Det kräver tvåstegsverifiering. Gå till
+              <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">Googles applösenord</a>,
+              skriv till exempel <i>sommarjobb-bevakare</i> och kopiera lösenordet på 16 tecken.</li>
+            <li><b>Lägg in två secrets i ditt repo</b> under
+              <a id="secrets-link" href="#" target="_blank" rel="noopener">Settings → Secrets and variables → Actions</a>:
+              <code>IMAP_USER</code> = din Gmail-adress och <code>IMAP_PASSWORD</code> = applösenordet.</li>
+          </ol>
+          <p class="hint">Med rutan ovan ikryssad blir det <code>pa: auto</code> i config: LinkedIn slås på av sig själv
+            så snart båda secrets finns, och inget fel visas innan dess.</p>
+        </details>
         <p class="hint">Mejl, Discord, LinkedIn och Google kräver hemligheter (secrets) i ditt repo.
           Instruktionerna finns i <a id="readme-link" href="#">README</a>.</p>
       </section>

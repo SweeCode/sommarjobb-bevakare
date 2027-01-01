@@ -142,6 +142,20 @@ kommande_oppningar:
      url: "https://www.trafikverket.se/om-oss/jobba-hos-oss/for-dig-som-studerar/sommarjobba-hos-oss/"}
 
 # ------------------------------------------------------------
+# Bevakade sidor: program som har en sida men där ansökan kanske inte öppnat än.
+# Bevakaren läser sidorna vid varje körning och plingar ("Nu går det att söka") överst i
+# utskicket när en sida går från "inte öppen än" till öppen, eller när datumet sidan själv
+# anger har kommit. Sidorna under kommande_oppningar bevakas också. Annonser från källorna
+# som skriver att ansökan öppnar senare läggs till av sig själva.
+# ------------------------------------------------------------
+bevaka_sidor:
+  - {foretag: Saab, roll: Sommarjobb för studenter, url: "https://www.saab.com/career/students"}
+  - {foretag: Ericsson, roll: Summer Internship Stockholm,
+     url: "https://www.ericsson.com/en/careers/global-locations/sweden/summer-internship"}
+  - {foretag: Peab, roll: Sommarjobb, url: "https://peab.se/karriar/studerande/sommarjobb/"}
+  - {foretag: NCC, roll: Sommarjobb, url: "https://www.ncc.se/jobba-pa-ncc/student/sommarjobb/"}
+
+# ------------------------------------------------------------
 # Utskick varje morgon
 # ------------------------------------------------------------
 utskick:
