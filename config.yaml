@@ -82,8 +82,9 @@ kallor:
   smartrecruiters: [AFRY, Vattenfall, NCC, Sobi, RolandBerger, Evolution]
   teamtailor: [paretosecurities, career.teamtailor.com, precisdigital, jobs.swedbank.com, careers.catalystone.com]
   recruitee: []
-  # Boliden (bl.a. Treasury i Stockholm). Workday frågas långsamt för att undvika 429.
-  workday: ["https://boliden.wd3.myworkdayjobs.com/BolidenJobs"]
+  # Boliden (boliden.wd3.myworkdayjobs.com) svarar 429 till GitHub Actions även med pauser,
+  # så Bolidens annonser kommer via Google Jobs i stället.
+  workday: []
   ashby: []
   workable: []
   # Eightfold-karriärsidor (värden i adressen). Ericssons sida (jobs.ericsson.com) svarar 403
