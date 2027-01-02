@@ -16,6 +16,7 @@ import requests
 from .config import Config
 from .models import Job
 from .redact import redact
+from .template import suggest_template
 
 log = logging.getLogger(__name__)
 
@@ -23,7 +24,7 @@ GITHUB_API = "https://api.github.com"
 DISCORD_LIMIT = 1900
 APPLY_HINT = (
     "✍️ **Vill du söka någon av dem?** Öppna ditt repo i Claude Code och skriv `/ansokan` följt av annonsens "
-    "länk, så får du hjälp med CV och personligt brev."
+    "länk, så får du hjälp med CV och personligt brev. Vid annonsen står vilken CV-mall som verkar passa."
 )
 
 
@@ -71,6 +72,12 @@ def _deadline(j: Job) -> str:
     return j.deadline.isoformat() if j.deadline else "ej angiven"
 
 
+def _template(j: Job) -> str:
+    """Föreslagen mall för skillen ansokan, om annonsen ger en ledtråd."""
+    name = suggest_template(j)
+    return f" · CV-mall: {name}" if name else ""
+
+
 def stars(j: Job) -> str:
     """Relevans som 1-3 stjärnor, utifrån poängen i matcher.evaluate."""
     n = 3 if j.score >= 9 else 2 if j.score >= 5.5 else 1
@@ -94,7 +101,7 @@ def render_markdown(jobs: list[Job], cfg: Config, today: date, total_new: int) -
         lines.append(f"- {stars(j)} **{_md_link(j.title, j.url)}** – {md_escape(j.company)}")
         lines.append(
             f"  {md_escape(j.location) or 'ort ej angiven'} · sista dag: {_deadline(j)}"
-            f" · {md_escape('; '.join(j.reasons))}"
+            f" · {md_escape('; '.join(j.reasons))}{_template(j)}"
         )
         lines.extend(f"  ⚠️ {md_escape(w)}" for w in j.warnings)
     if total_new > len(jobs):
@@ -112,7 +119,7 @@ def render_html(jobs: list[Job], today: date) -> str:
             f"{stars(j)} <a href='{html.escape(safe_url(j.url))}'><b>{html.escape(j.title)}</b></a>"
             f" – {html.escape(j.company)}<br>"
             f"<span style='color:#555'>{html.escape(j.location or 'ort ej angiven')}"
-            f" · sista dag: {_deadline(j)}</span>{warn}</li>"
+            f" · sista dag: {_deadline(j)}{_template(j)}</span>{warn}</li>"
         )
     body = "<ul>" + "".join(rows) + "</ul>" if rows else "<p>Inga nya annonser idag.</p>"
     return f"<h2>Sommarjobb {today.isoformat()}: {len(jobs)} nya</h2>{body}"
